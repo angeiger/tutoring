@@ -44,7 +44,7 @@ const inhalt = [
   <p>Die kostenlose Probestunde verpflichtet dich zu nichts.</p>
 
   <h2 id="preise">Preise</h2>
-  <div class="tabelle" role="region" aria-labelledby="preise" tabindex="0">
+  <section class="tabelle" aria-labelledby="preise" tabindex="0">
     <table>
       <thead><tr><th scope="col">Format</th><th scope="col">Personen</th><th scope="col">Preis</th></tr></thead>
       <tbody>
@@ -52,7 +52,7 @@ const inhalt = [
         {zeilen.map((z) => <tr><th scope="row">{z.name}<small>{z.dauer}</small></th><td class="zahl">{z.personen}</td><td class="zahl">{z.preis}<small>{z.einheit}</small></td></tr>)}
       </tbody>
     </table>
-  </div>
+  </section>
   <p>Alle Preise sind Endpreise. Kleinunternehmer gemäß §&nbsp;19 UStG, daher keine Umsatzsteuer.</p>
   <p>Für dich gilt der Preis aus deiner Buchungsbestätigung. Spätere Preisänderungen betreffen sie nicht.</p>
   <p>Hausbesuche gibt es bei Einzelstunden: {angaben.hausbesuch}. Die Fahrtkosten nenne ich dir, bevor du zusagst.</p>
