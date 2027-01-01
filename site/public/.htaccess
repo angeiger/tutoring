@@ -1,0 +1,78 @@
+# Apache configuration for einfachchemie.de (netcup / Plesk, Apache 2.4).
+#
+# Rules for this file:
+# - Everything that needs a module sits in <IfModule>, so a missing module never causes HTTP 500.
+# - The only directives outside <IfModule> are ErrorDocument, Options and AddDefaultCharset (all core).
+# - No HSTS yet (deliberately): first check that HTTPS works everywhere, then add it.
+# - No php_value / php_flag: they cause HTTP 500 when PHP runs as FPM/FastCGI.
+# - Tested with a real Apache: scripts/test-formular.mjs
+
+# --- Errors ------------------------------------------------------------------------------
+ErrorDocument 404 /404.html
+
+# --- Directory listings ------------------------------------------------------------------
+# This is the one directive in this file that can cause HTTP 500: Apache refuses a .htaccess
+# with "Options" when the server's AllowOverride does not include Options. Plesk's default
+# is AllowOverride All, so it works there. Why it stays anyway: the listing of /_astro/ and
+# similar folders would otherwise be public. Why the relative form: "-Indexes" changes only
+# that one flag. An absolute "Options FollowSymLinks" or "Options None" would wipe settings
+# Plesk needs (SymLinksIfOwnerMatch) and can break everything.
+# If the live site shows HTTP 500 after a deployment, comment out the next line first
+# (every folder Astro creates has an index.html, so the risk of leaving it out is small).
+Options -Indexes
+
+AddDefaultCharset UTF-8
+
+# --- Hidden files ------------------------------------------------------------------------
+# Everything that starts with a dot is blocked (403), except /.well-known/ (Let's Encrypt).
+# mod_alias instead of mod_rewrite: works even if the host forbids FollowSymLinks.
+<IfModule mod_alias.c>
+    RedirectMatch 403 "(^|/)\.(?!well-known(/|$))"
+</IfModule>
+
+# --- www -> without www (301) ------------------------------------------------------------
+# Only hosts that start with "www." are touched: localhost, 127.0.0.1 and the bare domain
+# are never redirected, so local previews over plain http keep working.
+# The target is always https. /.well-known/ is excluded so certificate checks for the
+# www name cannot be derailed.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^www\.([^:]+)(?::\d+)?$ [NC]
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# --- File types --------------------------------------------------------------------------
+<IfModule mod_mime.c>
+    AddType model/gltf-binary .glb
+    AddType model/gltf+json .gltf
+    AddType font/woff2 .woff2
+    AddType image/avif .avif
+    AddType application/manifest+json .webmanifest
+    AddType text/javascript .js .mjs
+</IfModule>
+
+# --- Compression (.glb included; fonts and images are already compressed) -----------------
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/javascript application/javascript application/json application/ld+json application/manifest+json application/xml image/svg+xml image/x-icon model/gltf-binary model/gltf+json
+    </IfModule>
+</IfModule>
+
+# --- Security headers and caching --------------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    # Strict CSP without 'unsafe-inline'. connect-src falls back to default-src 'self'.
+    Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+
+    # Astro puts every file with a content hash into /_astro/: cache for a year, never revalidate.
+    <If "%{REQUEST_URI} =~ m#^/_astro/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    # HTML (pages and folder URLs): always ask again, the answer is usually "304 Not Modified".
+    <If "%{REQUEST_URI} =~ m#(/|\.html)$#">
+        Header set Cache-Control "no-cache"
+    </If>
+</IfModule>

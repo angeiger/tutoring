@@ -1,0 +1,161 @@
+<?php
+/**
+ * Runtime data: a private directory, a generated secret and the rate limiter.
+ * Nothing about enquiries is stored. The rate limiter keeps only hashed client
+ * addresses with a salt that changes every day.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Writable directory for runtime data: backend/data/, else a private folder in the
+ * system temp directory, else null (callers then skip the feature or fail clearly).
+ */
+function ec_data_dir(): ?string
+{
+    static $dir = false;
+    if ($dir !== false) {
+        return $dir;
+    }
+    $dir = null;
+    $primary = EC_BACKEND_DIR . '/data';
+    if (ec_usable_dir($primary, false)) {
+        return $dir = $primary;
+    }
+    $fallback = rtrim(sys_get_temp_dir(), '/\\') . '/einfachchemie-' . substr(sha1(EC_BACKEND_DIR), 0, 12);
+    if (ec_usable_dir($fallback, true)) {
+        return $dir = $fallback;
+    }
+    return $dir;
+}
+
+/** Creates the directory if needed (mode 0700). In shared temp space also checks the owner. */
+function ec_usable_dir(string $path, bool $mustBeOurs): bool
+{
+    if (!is_dir($path)) {
+        @mkdir($path, 0700, true);
+    }
+    if (!is_dir($path) || !is_writable($path)) {
+        return false;
+    }
+    if ($mustBeOurs) {
+        $me = function_exists('posix_geteuid') ? posix_geteuid() : getmyuid();
+        if (fileowner($path) !== $me) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/** Secret for withdrawal tokens, generated on first use. Null if it cannot be stored. */
+function ec_secret(): ?string
+{
+    static $secret = false;
+    if ($secret !== false) {
+        return $secret;
+    }
+    $secret = null;
+    $dir = ec_data_dir();
+    if ($dir === null) {
+        return null;
+    }
+    $file = $dir . '/secret.key';
+    $read = static function () use ($file): ?string {
+        $v = @file_get_contents($file);
+        return is_string($v) && strlen(trim($v)) >= 64 ? trim($v) : null;
+    };
+    $secret = $read();
+    if ($secret === null) {
+        $old = umask(0077);
+        // 'x' fails when another request created the file in the meantime; then we read theirs.
+        $h = @fopen($file, 'x');
+        umask($old);
+        if ($h !== false) {
+            fwrite($h, bin2hex(random_bytes(32)));
+            fclose($h);
+        }
+        $secret = $read();
+    }
+    return $secret;
+}
+
+/**
+ * Rate limit. Returns true if the client may proceed.
+ * $record = true counts this hit. No storage available: the limit is skipped (returns true).
+ * $bucket = null only cleans up (see ec_rate_purge()).
+ *
+ * Every call first deletes all hashes whose newest hit is older than the longest window
+ * (one hour): they no longer limit anybody and must not be kept. When nothing is left,
+ * the file, including the salt, is removed.
+ */
+function ec_rate_limit(?string $bucket, bool $record): bool
+{
+    $cfg = ec_config()['rate'];
+    $limit = $bucket === null ? null : ($cfg[$bucket] ?? null);
+    $dir = ec_data_dir();
+    $ip = ec_client_ip();
+    if ($dir === null || ($bucket !== null && ($limit === null || $ip === ''))) {
+        return true;
+    }
+    $keep = max(array_map(static fn(array $l): int => (int) $l['window'], $cfg) ?: [3600]);
+    $path = $dir . '/ratelimit.json';
+    if ($bucket === null && !is_file($path)) {
+        return true;    // nothing to clean, do not create a file
+    }
+    $h = @fopen($path, 'c+');
+    if ($h === false) {
+        return true;
+    }
+    try {
+        if (!flock($h, LOCK_EX)) {
+            return true;
+        }
+        $state = json_decode((string) stream_get_contents($h), true);
+        $today = ec_berlin_now()->format('Ymd');
+        // New day: new random salt (old hashes would be meaningless with it).
+        if (!is_array($state) || ($state['day'] ?? '') !== $today || !is_string($state['salt'] ?? null) || !is_array($state['hits'] ?? null)) {
+            $state = ['day' => $today, 'salt' => bin2hex(random_bytes(16)), 'hits' => []];
+        }
+        $now = time();
+        foreach ($state['hits'] as $k => $list) {
+            $list = is_array($list) ? array_values(array_filter($list, static fn($ts) => is_int($ts) && $ts > $now - $keep)) : [];
+            if ($list === []) {
+                unset($state['hits'][$k]);
+            } else {
+                $state['hits'][$k] = $list;
+            }
+        }
+
+        $allowed = true;
+        if ($bucket !== null) {
+            $key = substr(hash('sha256', $state['salt'] . '|' . $bucket . '|' . $ip), 0, 32);
+            $recent = array_values(array_filter(
+                $state['hits'][$key] ?? [],
+                static fn(int $ts): bool => $ts > $now - (int) $limit['window']
+            ));
+            $allowed = count($recent) < (int) $limit['max'];
+            if ($allowed && $record) {
+                $state['hits'][$key] = array_merge($state['hits'][$key] ?? [], [$now]);
+            }
+        }
+
+        rewind($h);
+        ftruncate($h, 0);
+        if ($state['hits'] !== []) {
+            fwrite($h, json_encode($state));
+            fflush($h);
+        } else {
+            @unlink($path);     // nothing worth keeping: no hashes, no salt
+        }
+        return $allowed;
+    } finally {
+        flock($h, LOCK_UN);
+        fclose($h);
+    }
+}
+
+/** Housekeeping on every call of a handler: drops hashes older than one hour. */
+function ec_rate_purge(): void
+{
+    ec_rate_limit(null, false);
+}

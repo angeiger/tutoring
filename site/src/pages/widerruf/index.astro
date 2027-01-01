@@ -1,11 +1,9 @@
 ---
 import Rechtsseite from '../../components/recht/Rechtsseite.astro';
 import Kasten from '../../components/recht/Kasten.astro';
+import Widerrufsformular from '../../components/Widerrufsformular.astro';
 import { angaben } from '../../lib/daten';
 
-// PLATZ FUER DAS WIDERRUFSFORMULAR: picked up as soon as components/Widerrufsformular.astro exists.
-const formular = Object.values(import.meta.glob<{ default: any }>('../../components/Widerrufsformular.astro', { eager: true }))[0]?.default;
-const Formular = formular;
 
 const { email } = angaben.kontakt;
 const anschrift = angaben.anschrift.join(', ');
@@ -26,7 +24,7 @@ const inhalt = [
   inhalt={inhalt}
 >
   <h2 id="widerrufen">Vertrag widerrufen</h2>
-  {Formular ? <Formular /> : <p>Schick deinen Widerruf per E-Mail an <a href={`mailto:${email}`}>{email}</a>. Nenne darin deinen Namen und den Kurs oder Termin.</p>}
+  <Widerrufsformular />
 
   <h2 id="kurz">Kurz erklärt</h2>
   <ul>

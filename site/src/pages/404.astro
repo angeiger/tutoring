@@ -1,0 +1,39 @@
+---
+import Seite from '../layouts/Seite.astro';
+import { kurse } from '../lib/daten';
+---
+<Seite titel="Seite nicht gefunden – Einfach Chemie" beschreibung="Diese Seite gibt es nicht. Hier findest du die wichtigsten Wege zurück." pfad="/404/" noindex>
+  <section class="papier abschnitt" data-grund="papier">
+    <div class="breite seite">
+      <p class="dachzeile">Fehler 404</p>
+      <h1>Hier ist nichts zu finden.</h1>
+      <p class="vorspann">Vielleicht ist der Link alt, oder beim Tippen ist ein Buchstabe verrutscht. Von hier aus kommst du weiter:</p>
+      <ul role="list" class="wege">
+        <li><a class="knopf" href="/">Zur Startseite</a></li>
+        <li><a class="textlink" href="/#kurse">Kurse und Preise</a></li>
+        <li><a class="textlink" href="/#anfrage">Kostenlose Probestunde anfragen</a></li>
+        {kurse.gruppen.map((g) => <li><a class="textlink" href={g.pfad}>{g.linktext}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Seite>
+
+<style>
+  .seite {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  h1 {
+    max-width: 14em;
+    font-size: clamp(2.1rem, 1.3rem + 3.6vw, 4.25rem);
+  }
+  .wege {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+  }
+  .wege li:first-child {
+    margin-bottom: 0.75rem;
+  }
+</style>

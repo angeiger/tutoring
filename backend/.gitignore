@@ -1,0 +1,4 @@
+# Server-specific overrides, secrets, runtime data: never commit.
+config.local.php
+data/
+dev-mail.log
