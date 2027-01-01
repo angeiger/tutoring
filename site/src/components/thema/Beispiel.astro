@@ -1,0 +1,86 @@
+---
+/**
+ * Worked example, set like careful handwritten notes: squared paper, a margin rule, calculation left, reason right.
+ * Slots: "aufgabe", "idee", default (<Schritt> elements), "kern" (what matters).
+ */
+interface Props { titel: string }
+---
+<section class="beispiel" id="beispiel">
+  <div class="breite">
+    <h2>{Astro.props.titel}</h2>
+    <div class="blatt">
+      <div class="blatt__zeile blatt__kopf">
+        <h3>Aufgabe</h3>
+        <div><slot name="aufgabe" /></div>
+      </div>
+      <div class="blatt__zeile blatt__idee">
+        <h3>Idee</h3>
+        <div><slot name="idee" /></div>
+      </div>
+      <ol role="list" class="blatt__schritte"><slot /></ol>
+      <div class="blatt__zeile blatt__kern">
+        <h3>Worauf es ankommt</h3>
+        <div><slot name="kern" /></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .beispiel {
+    padding-block: clamp(3.25rem, 2.2rem + 4.5vw, 6.5rem);
+    background: var(--papier-2);
+  }
+  h2 {
+    max-width: 18em;
+    margin-bottom: clamp(1.75rem, 3.5vw, 3rem);
+    font-size: clamp(1.9rem, 1.4rem + 2.1vw, 3.1rem);
+  }
+  .blatt {
+    --rand-innen: clamp(1.1rem, 4vw, 3rem);
+    --karo: color-mix(in srgb, var(--linie) 32%, transparent);
+    position: relative;
+    max-width: 68rem;
+    border: 1px solid var(--linie);
+    background:
+      linear-gradient(var(--karo) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+      linear-gradient(90deg, var(--karo) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+      var(--papier);
+  }
+  .blatt__zeile {
+    display: grid;
+    gap: 0.35rem 2rem;
+    padding: 1.5rem var(--rand-innen);
+  }
+  .blatt h3 {
+    color: var(--akzent);
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+  .blatt__kopf {
+    padding-top: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+  .blatt__idee {
+    font-size: var(--g-gross);
+    line-height: 1.4;
+  }
+  .blatt__schritte {
+    counter-reset: schritt;
+  }
+  .blatt__kern {
+    padding-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+    border-top: 2px solid var(--akzent);
+    background: var(--papier);
+  }
+  .blatt :global(p) {
+    max-width: 42rem;
+  }
+  .blatt :global(p + p) {
+    margin-top: 0.8em;
+  }
+  @media (min-width: 52rem) {
+    .blatt__zeile {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+    }
+  }
+</style>

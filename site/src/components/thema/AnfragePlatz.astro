@@ -1,0 +1,28 @@
+---
+/** Enquiry section of a topic page: own heading and text, then the shared form with the group preselected. */
+import Anfrageformular from '../Anfrageformular.astro';
+interface Props { gruppe: 'oberstufe' | 'pharmazie' | 'medizin' | 'biologie'; titel: string }
+const { gruppe, titel } = Astro.props;
+---
+<section id="anfrage" class="platz">
+  <div class="breite">
+    <h2>{titel}</h2>
+    <div class="platz__text"><slot /></div>
+    <Anfrageformular gruppe={gruppe} />
+  </div>
+</section>
+
+<style>
+  .platz {
+    padding-block: clamp(3.25rem, 2.2rem + 4.5vw, 6.5rem);
+    background: var(--papier-2);
+  }
+  h2 {
+    max-width: 18em;
+    font-size: clamp(1.9rem, 1.4rem + 2.1vw, 3.1rem);
+  }
+  .platz__text {
+    max-width: 41rem;
+    margin-block: 1.25rem 1.75rem;
+  }
+</style>

@@ -1,0 +1,5 @@
+---
+/** MathML for pKS, optionally numbered: <PKs n="1" /> gives pKS1. Use inside <math>. */
+interface Props { n?: string }
+---
+<mrow><mi mathvariant="normal">p</mi><msub><mi>K</mi><mrow><mi mathvariant="normal">S</mi>{Astro.props.n && <mn>{Astro.props.n}</mn>}</mrow></msub></mrow>

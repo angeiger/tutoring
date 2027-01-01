@@ -1,0 +1,88 @@
+---
+/** The matching offers of a topic page: first one large, the others as lines. All numbers come from daten.ts. */
+import { angaben, angebot, euro, type AngebotId } from '../../lib/daten';
+interface Props { angebote: { id: AngebotId; name?: string; satz: string }[] }
+const [erstes, ...weitere] = Astro.props.angebote.map((a) => ({ ...angebot(a.id), ...a, name: a.name ?? angebot(a.id).name }));
+if (!erstes) throw new Error('Angebote.astro: no offer given');
+---
+<div class="ang">
+  <div class="ang__haupt">
+    <h3>{erstes.name}</h3>
+    <p class="ang__preis zahl">{euro(erstes.preis)} <span>{erstes.einheit}</span></p>
+    <p class="ang__daten">{erstes.dauer}, {erstes.personen}</p>
+    <p>{erstes.satz}</p>
+    <p class="klein">{erstes.hinweis ? `Zeitraum: ${erstes.hinweis}.` : `${angaben.termine_offen}.`}</p>
+  </div>
+  <ul role="list" class="ang__weitere">
+    {weitere.map((a) => (
+      <li>
+        <h3>{a.name}</h3>
+        <p class="ang__klein zahl"><strong>{euro(a.preis)}</strong> {a.einheit}</p>
+        <p class="ang__daten">{a.dauer}, {a.personen}</p>
+        <p>{a.satz}</p>
+      </li>
+    ))}
+  </ul>
+</div>
+<div class="ang__fuss"><slot /></div>
+
+<style>
+  .ang {
+    display: grid;
+    gap: 2.5rem clamp(2.5rem, 6vw, 5.5rem);
+  }
+  @media (min-width: 52rem) {
+    .ang {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+  }
+  .ang__haupt {
+    padding-top: 1.5rem;
+    border-top: 4px solid var(--akzent);
+  }
+  .ang__preis {
+    margin-block: 0.6rem 0.5rem;
+    font-family: var(--schrift-titel);
+    font-size: clamp(3.4rem, 2.6rem + 3.4vw, 5.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .ang__preis span {
+    display: inline-block;
+    font-family: var(--schrift-text);
+    font-size: 1.0625rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.4;
+  }
+  .ang__daten {
+    margin-bottom: 0.8rem;
+    font-weight: 650;
+  }
+  .klein {
+    margin-top: 0.8rem;
+  }
+  p {
+    max-width: 34rem;
+  }
+  .ang__weitere li {
+    padding-block: 1.4rem;
+    border-top: 1px solid var(--linie);
+  }
+  .ang__klein {
+    margin-top: 0.3rem;
+  }
+  .ang__klein strong {
+    font-size: 1.3rem;
+  }
+  .ang__weitere .ang__daten {
+    margin-bottom: 0.4rem;
+    font-weight: 400;
+    color: var(--text-2);
+  }
+  .ang__fuss {
+    max-width: 41rem;
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,211 @@
+---
+import Seite from '../layouts/Seite.astro';
+import Formel from '../components/Formel.astro';
+import Pfeil from '../components/Pfeil.astro';
+import ThemaKopf from '../components/thema/ThemaKopf.astro';
+import Abschnitt from '../components/thema/Abschnitt.astro';
+import Beispiel from '../components/thema/Beispiel.astro';
+import Schritt from '../components/thema/Schritt.astro';
+import PKs from '../components/thema/PKs.astro';
+import Diagramm from '../components/thema/Diagramm.astro';
+import Angebote from '../components/thema/Angebote.astro';
+import Frage from '../components/thema/Frage.astro';
+import AnfragePlatz from '../components/thema/AnfragePlatz.astro';
+import Weiter from '../components/thema/Weiter.astro';
+import { kurse } from '../lib/daten';
+import { themenseite } from '../lib/jsonld';
+
+const pfad = '/chemie-nachhilfe-medizin/';
+const krume = 'Chemie für Medizin';
+const jsonld = themenseite({
+  pfad, name: krume, thema: 'Chemie für die Vorklinik',
+  angebote: [{ id: 'crashkurs' }, { id: 'einzelstunde' }],
+});
+
+// Bicarbonate buffer, concentrations in mmol/L. s = strong acid added per litre.
+const pH = (hco3: number, co2: number) => 6.1 + Math.log10(hco3 / co2);
+const offen = (s: number) => pH(24 - s, 1.2);
+const zu = (s: number) => pH(24 - s, 1.2 + s);
+const reihe = (f: (s: number) => number) => Array.from({ length: 97 }, (_, i): [number, number] => [i / 8, f(i / 8)]);
+---
+<Seite
+  titel="Chemie für Mediziner: Crashkurs für die Vorklinik"
+  beschreibung="Chemie in der Vorklinik: Klausur-Crashkurs in kleiner Gruppe oder Einzelstunden. Säuren, Puffer, Redox und Biomoleküle verständlich erklärt."
+  pfad={pfad}
+  jsonld={jsonld}
+>
+  <ThemaKopf krume={krume} titel="Chemie für Medizin: Crashkurs für die Vorklinik" knopf="Probestunde sichern">
+    Du willst Medizin machen, und zwischen dir und dem nächsten Semester steht eine Chemieklausur. In zwei Tagen gehen wir durch, was du dafür brauchst, mit Beispielen aus dem Körper.
+    <div slot="zeichen" class="blut">
+      <p class="blut__zeile"><Formel f="CO2" /> + <Formel f="H2O" /></p>
+      <p class="blut__zeile"><Pfeil art="gleichgewicht" /><Formel f="HCO3^-" /> + <Formel f="H^+" /></p>
+      <p class="klein">Das wichtigste Puffersystem im Blut, zusammengefasst. Links greift die Lunge ein, rechts die Niere.</p>
+    </div>
+  </ThemaKopf>
+
+  <div class="papier" data-grund="papier">
+    <Abschnitt titel="Chemie ist nicht dein Hauptfach. Muss sie auch nicht." seitlich>
+      <div class="prosa">
+        <p>Vielleicht hast du Chemie früh abgewählt, vielleicht ist das Abi schon eine Weile her. Neben Anatomie und Biologie bleibt wenig Zeit, und trotzdem musst du die Klausur bestehen.</p>
+        <p>Deshalb fragen wir bei jedem Thema zuerst: Was passiert da im Körper? Dann kommt die Formel dazu, und sie hat einen Sinn.</p>
+      </div>
+    </Abschnitt>
+
+    <Beispiel titel="Durchgerechnet: Warum Blut pH 7,40 hat">
+      <Fragment slot="aufgabe">
+        <p>Im arteriellen Blut sind 24&nbsp;mmol/L Hydrogencarbonat gelöst, der CO<sub>2</sub>-Partialdruck beträgt 40&nbsp;mmHg. Der pK<sub>S</sub> des Systems ist 6,1, die Löslichkeit von CO<sub>2</sub> 0,03&nbsp;mmol/(L·mmHg). Welcher pH stellt sich ein?</p>
+      </Fragment>
+      <p slot="idee">Ein Puffer fragt nur nach dem Verhältnis von Base zu Säure. Also bringen wir beide auf dieselbe Einheit und teilen.</p>
+      <Schritt>
+        <Fragment slot="rechnung">
+          <math display="block"><mi>c</mi><mo>(</mo><msub><mtext>CO</mtext><mn>2</mn></msub><mo>)</mo><mo>=</mo><mi>α</mi><mo>·</mo><mi>p</mi><mo>(</mo><msub><mtext>CO</mtext><mn>2</mn></msub><mo>)</mo></math>
+          <math display="block"><mo>=</mo><mn>0,03</mn><mspace width="0.2em"></mspace><mfrac><mtext>mmol</mtext><mrow><mtext>L</mtext><mo>·</mo><mtext>mmHg</mtext></mrow></mfrac><mo>·</mo><mn>40</mn><mspace width="0.2em"></mspace><mtext>mmHg</mtext></math>
+          <math display="block"><mo>=</mo><mn>1,2</mn><mspace width="0.2em"></mspace><mtext>mmol/L</mtext></math>
+        </Fragment>
+        <p>Löslichkeit α mal Druck gibt die Konzentration des gelösten Gases. Die mmHg kürzen sich.</p>
+      </Schritt>
+      <Schritt>
+        <math slot="rechnung" display="block"><mfrac><mrow><mi>c</mi><mo>(</mo><msubsup><mtext>HCO</mtext><mn>3</mn><mo>−</mo></msubsup><mo>)</mo></mrow><mrow><mi>c</mi><mo>(</mo><msub><mtext>CO</mtext><mn>2</mn></msub><mo>)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>24</mn><mspace width="0.2em"></mspace><mtext>mmol/L</mtext></mrow><mrow><mn>1,2</mn><mspace width="0.2em"></mspace><mtext>mmol/L</mtext></mrow></mfrac><mo>=</mo><mn>20</mn></math>
+        <p>Auf jedes gelöste CO<sub>2</sub> kommen 20 Hydrogencarbonat-Ionen. Das Verhältnis hat keine Einheit.</p>
+      </Schritt>
+      <Schritt>
+        <Fragment slot="rechnung">
+          <math display="block"><mi mathvariant="normal">pH</mi><mo>=</mo><PKs /><mo>+</mo><mi mathvariant="normal">lg</mi><mspace width="0.2em"></mspace><mn>20</mn></math>
+          <span class="ergebnis"><math displaystyle="true"><mi mathvariant="normal">pH</mi><mo>=</mo><mn>6,1</mn><mo>+</mo><mn>1,30</mn><mo>=</mo><mn>7,40</mn></math></span>
+        </Fragment>
+        <p>Henderson-Hasselbalch. 7,40 liegt mitten im Normalbereich von 7,35 bis 7,45.</p>
+      </Schritt>
+      <Fragment slot="kern">
+        <p>Es zählt das Verhältnis 20&nbsp;zu&nbsp;1, nicht die einzelne Zahl. Sinken Hydrogencarbonat und CO<sub>2</sub> beide auf die Hälfte, bleibt der pH bei 7,40. So kann die Atmung eine Stoffwechselstörung teilweise ausgleichen.</p>
+      </Fragment>
+    </Beispiel>
+
+    <Abschnitt titel="Ohne Lunge wäre der Puffer schwach">
+      <Diagramm
+        beschreibung="pH gegen zugesetzte starke Säure von 0 bis 12 mmol pro Liter. Geschlossenes System: der pH fällt von 7,40 auf 6,06. Offenes System, in dem CO2 entweicht: der pH fällt nur auf 7,10."
+        x={[0, 12]} y={[6, 7.6]} xStriche={[0, 3, 6, 9, 12]} yStriche={[6, 6.4, 6.8, 7.2, 7.6]}
+        yText={(v) => v.toFixed(1).replace('.', ',')}
+        xName="zugesetzte starke Säure in mmol/L" yName="pH"
+        kurven={[{ punkte: reihe(offen) }, { punkte: reihe(zu), zweite: true }]}
+        marken={[
+          { x: 6, y: offen(6), text: 'CO<tspan dy="3" font-size="10">2</tspan><tspan dy="-3"> wird abgeatmet</tspan>', dy: -12, anker: 'middle', ohnePunkt: true },
+          { x: 6, y: zu(6), text: 'CO<tspan dy="3" font-size="10">2</tspan><tspan dy="-3"> bleibt drin</tspan>', dx: 4, dy: -10, ohnePunkt: true },
+          { x: 12, y: offen(12), text: '7,10', dy: 20, anker: 'end', dx: 5 },
+          { x: 12, y: zu(12), text: '6,06', dy: -12, anker: 'end', dx: 5, zweite: true },
+        ]}
+      >
+        <p>Ein Puffer wirkt am besten nahe seinem pK<sub>S</sub>. Blut liegt 1,3 Einheiten darüber, das wäre eigentlich ungünstig. Der Trick: Das entstehende CO<sub>2</sub> verlässt den Körper über die Lunge.</p>
+        <p class="klein">Gerechnet nur für den Hydrogencarbonat-Puffer bei konstantem CO<sub>2</sub>-Druck beziehungsweise im geschlossenen Gefäß. Im Blut puffern auch Hämoglobin und andere Proteine mit.</p>
+      </Diagramm>
+    </Abschnitt>
+
+    <Abschnitt titel="Typische Stolpersteine" seitlich>
+      <div class="stolper">
+        <h3>0,3 pH-Einheiten klingen nach wenig</h3>
+        <p>Der pH ist logarithmisch. Fällt er von 7,4 auf 7,1, hat sich die Konzentration der Protonen verdoppelt. Wer linear denkt, unterschätzt jede Azidose.</p>
+        <h3>mmHg in der pH-Formel</h3>
+        <p>Setzt du 40&nbsp;mmHg direkt als Konzentration ein, kommt pH&nbsp;5,88 heraus. Ein Druck ist keine Konzentration. Ein Blick auf die Einheit zeigt den Fehler sofort.</p>
+        <h3>Oxidation ohne Sauerstoff erkennen</h3>
+        <p>Beim Abbau von Ethanol über Acetaldehyd zu Essigsäure steigt die Oxidationszahl des reagierenden Kohlenstoffs von −1 über +1 auf +3. In jedem Schritt gehen zwei Elektronen weg, im Körper meist auf <Formel f="NAD^+" />.</p>
+      </div>
+    </Abschnitt>
+
+    <Abschnitt titel="Themen im Crashkurs">
+      <ul class="liste">
+        <li>Atombau, Periodensystem und Bindungen</li>
+        <li>Stoffmenge, Konzentration, Verdünnung</li>
+        <li>Säuren, Basen und Puffer</li>
+        <li>Redoxreaktionen und Elektrochemie</li>
+        <li>Energie, Gleichgewicht und Katalyse</li>
+        <li>Funktionelle Gruppen und ihre Reaktionen</li>
+        <li>Stereochemie</li>
+        <li>Aminosäuren, Zucker und Fette</li>
+      </ul>
+      <p class="auswahl">Zehn Stunden sind knapp. Wir setzen Schwerpunkte nach deinem Lernstoff, nicht nach einer festen Liste.</p>
+    </Abschnitt>
+
+    <Abschnitt titel="Crashkurs oder Einzelstunde" getoent>
+      <Angebote angebote={[
+        { id: 'crashkurs', satz: 'Zwei Tage am Stück: erklären, rechnen, nachfragen.' },
+        { id: 'einzelstunde', satz: 'Nur du, dein Tempo und genau das Thema, das noch fehlt.' },
+      ]}>
+        <p><a href="/#kurse">Zu zweit oder zu dritt wird die Stunde günstiger: alle Preise</a></p>
+      </Angebote>
+    </Abschnitt>
+
+    <Abschnitt titel="Drei Fragen vor der Vorklinik-Klausur">
+      <Frage frage="Ich hatte kaum Chemie in der Schule. Schaffe ich den Crashkurs?">
+        <p>Du kannst mitmachen, aber zehn Stunden ersetzen kein ganzes Schulfach. Ich empfehle dir vorher ein paar Einzelstunden zu Stoffmenge, Bindung und Reaktionsgleichungen. Dann hast du vom Kurs viel mehr.</p>
+      </Frage>
+      <Frage frage="Wie rechne ich einen Logarithmus ohne Taschenrechner?">
+        <p>Mit zwei Zahlen: lg&nbsp;2&nbsp;≈&nbsp;0,30 und lg&nbsp;3&nbsp;≈&nbsp;0,48. Den Rest zerlegst du: lg&nbsp;20&nbsp;=&nbsp;lg&nbsp;2&nbsp;+&nbsp;lg&nbsp;10&nbsp;≈&nbsp;1,30. Genau das steckt im Beispiel oben.</p>
+      </Frage>
+      <Frage frage="Findet der Crashkurs online oder in Frankfurt statt?">
+        <p>Beides ist möglich. In Frankfurt treffen wir uns ab etwa sechs Personen, und mindestens {kurse.crashkurs.mindestens} braucht der Crashkurs ohnehin. Online kommst du per Link im Browser dazu, ohne Anmeldung. Gib in der Anfrage an, was dir lieber ist.</p>
+      </Frage>
+    </Abschnitt>
+
+    <AnfragePlatz gruppe="medizin" titel="Wann ist deine Klausur?">
+      <p>Schreib mir das Datum und die Themen. Ich antworte dir, was bis dahin sinnvoll ist. Die Probestunde kostet nichts.</p>
+    </AnfragePlatz>
+
+    <Weiter links={[
+      { href: '/#ueber-mich', text: 'Über Andreas Geiger, den Chemiker dahinter', satz: 'Ausbildung, Forschung und warum ich unterrichte.' },
+      { href: '/chemie-nachhilfe-pharmazie/', text: 'Wann ein Wirkstoff geladen ist', satz: 'Acetylsalicylsäure im Magen und im Blut.' },
+      { href: '/chemie-nachhilfe-biologie/', text: 'Aminosäuren und ihr isoelektrischer Punkt', satz: 'Hilft auch in der Biochemie.' },
+    ]} />
+  </div>
+</Seite>
+
+<style>
+  .blut__zeile {
+    font-family: var(--schrift-titel);
+    font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .blut__zeile :global(.pfeil) {
+    width: 1.5em;
+    height: 0.6em;
+    margin-left: 0;
+    color: var(--akzent);
+  }
+  .blut .klein {
+    max-width: 24rem;
+    margin-top: 1rem;
+  }
+  .stolper {
+    max-width: 41rem;
+  }
+  .stolper h3 {
+    margin-bottom: 0.5rem;
+  }
+  .stolper p + h3 {
+    margin-top: 2rem;
+  }
+  .liste {
+    max-width: 60rem;
+    padding-left: 1.2em;
+    font-size: var(--g-gross);
+    line-height: 1.4;
+  }
+  .liste li {
+    padding-block: 0.3rem;
+    break-inside: avoid;
+  }
+  .liste li::marker {
+    color: var(--akzent);
+  }
+  @media (min-width: 46rem) {
+    .liste {
+      columns: 2;
+      column-gap: 4rem;
+    }
+  }
+  .auswahl {
+    max-width: 41rem;
+    margin-top: 1.5rem;
+  }
+</style>

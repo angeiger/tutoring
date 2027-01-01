@@ -1,0 +1,285 @@
+---
+import Seite from '../layouts/Seite.astro';
+import Formel from '../components/Formel.astro';
+import Pfeil from '../components/Pfeil.astro';
+import ThemaKopf from '../components/thema/ThemaKopf.astro';
+import Abschnitt from '../components/thema/Abschnitt.astro';
+import Beispiel from '../components/thema/Beispiel.astro';
+import Schritt from '../components/thema/Schritt.astro';
+import Diagramm from '../components/thema/Diagramm.astro';
+import Angebote from '../components/thema/Angebote.astro';
+import Frage from '../components/thema/Frage.astro';
+import AnfragePlatz from '../components/thema/AnfragePlatz.astro';
+import Weiter from '../components/thema/Weiter.astro';
+import { angaben, kurse } from '../lib/daten';
+import { themenseite } from '../lib/jsonld';
+
+const pfad = '/chemie-abitur-hessen/';
+const krume = 'Chemie-Abitur Hessen';
+const jsonld = themenseite({
+  pfad, name: krume, thema: 'Abiturvorbereitung Chemie',
+  angebote: [{ id: 'osterkurs' }, { id: 'wochengruppe' }, { id: 'einzelstunde' }],
+});
+const ferien = kurse.osterkurs.zeitraum?.split(', ').pop();
+
+// Equilibrium amount of ester for 1 mol acid and a mol alcohol, K = 4 (smaller root of the quadratic equation).
+const K = 4;
+const ester = (a: number) => (K * (1 + a) - Math.sqrt((K * (1 + a)) ** 2 - 4 * (K - 1) * K * a)) / (2 * (K - 1));
+const kurve = Array.from({ length: 101 }, (_, i): [number, number] => [i * 0.05, ester(i * 0.05) * 100]);
+const prozent = (a: number) => `${Math.round(ester(a) * 100)}\u00a0%`;
+---
+<Seite
+  titel="Chemie-Abitur Hessen 2027: Vorbereitung & Osterkurs"
+  beschreibung="Chemie-Abitur in Hessen am 21.04.2027: Osterkurs in kleiner Gruppe, Wochengruppe und Einzelstunden für Grund- und Leistungskurs. Online und in Frankfurt."
+  pfad={pfad}
+  jsonld={jsonld}
+>
+  <ThemaKopf krume={krume} titel="Chemie-Abitur in Hessen: Vorbereitung und Osterkurs" knopf="Probestunde anfragen">
+    Du schreibst Chemie im Grund- oder Leistungskurs und willst vorher wissen, wo es hakt. Wir rechnen und erklären in kleiner Gruppe, live und an abiturnahen Aufgaben.
+    <ol role="list" class="termine" slot="zeichen">
+      <li><span>Osterferien, Zeit für den Osterkurs</span><strong class="zahl">{ferien}</strong></li>
+      <li><span>Schriftliche Prüfung in Chemie</span><strong class="zahl">{angaben.abitur_chemie}</strong></li>
+    </ol>
+  </ThemaKopf>
+
+  <div class="papier" data-grund="papier">
+    <Abschnitt titel="Für wen der Kurs gedacht ist" seitlich>
+      <p class="selbst">Ich habe selbst in Hessen Abitur gemacht, mit Chemie als Leistungskurs.</p>
+      <div class="prosa">
+        <p>Ich kenne also deine Seite des Tisches. Der Kurs passt zu dir, wenn du den Stoff schon einmal gehört hast, aber vor einer langen Aufgabe mit viel Material nicht weißt, womit du anfängst.</p>
+        <h3>Was 2027 in der Prüfung gilt</h3>
+        <ul>
+          <li><strong>Zeit:</strong> 300&nbsp;Minuten im Leistungskurs, 255&nbsp;Minuten im Grundkurs. Die Zeit zum Auswählen ist darin enthalten.</li>
+          <li><strong>Auswahl:</strong> Du bekommst vier Vorschläge und bearbeitest drei. Im Leistungskurs an Schulen für Erwachsene gilt eine eigene Regel.</li>
+          <li><strong>Hilfsmittel:</strong> Taschenrechner und die Formelsammlung, die der Prüfung beiliegt. Andere Formelsammlungen sind ab 2027 nicht mehr zugelassen.</li>
+          <li><strong>Rechenweg:</strong> Ein Endergebnis allein genügt nicht.</li>
+        </ul>
+        <p class="klein">Quellen: Hessisches Kultusministerium, <a href="https://kultus.hessen.de/sites/kultus.hessen.de/files/2026-08/abiturerlass_la_2027.pdf">Abiturerlass 2027 (PDF)</a> und <a href="https://kultus.hessen.de/sites/kultus.hessen.de/files/2026-11/la-hinweise-mathematik-chemie-physik-informatik.pdf">Hinweise für Chemie (PDF)</a>.</p>
+      </div>
+    </Abschnitt>
+
+    <Abschnitt titel="Drei Denkfehler, die Punkte kosten">
+      <dl class="fehler">
+        <div>
+          <dt>„Ich setze einfach Stoffmengen ins Massenwirkungsgesetz ein.“</dt>
+          <dd>Beim Ester geht das gut: Links und rechts stehen gleich viele Teilchen, das Volumen kürzt sich. Bei der Ammoniaksynthese <span class="gleichung"><Formel f="N2" />&nbsp;+&nbsp;3&nbsp;<Formel f="H2" /><Pfeil art="gleichgewicht" />2&nbsp;<Formel f="NH3" /></span> kürzt es sich nicht. Dort brauchst du Konzentrationen.</dd>
+        </div>
+        <div>
+          <dt>„Der Katalysator verschiebt das Gleichgewicht.“</dt>
+          <dd>Nein. Er beschleunigt Hin- und Rückreaktion um denselben Faktor. Das Gleichgewicht ist schneller da, liegt aber an derselben Stelle.</dd>
+        </div>
+        <div>
+          <dt>„pH ist immer minus Logarithmus der Säurekonzentration.“</dt>
+          <dd>Das stimmt nur, wenn die Säure vollständig protolysiert. Salzsäure mit 0,1&nbsp;mol/L hat pH&nbsp;1,0. Essigsäure mit 0,1&nbsp;mol/L hat pH&nbsp;2,9, weil nur gut 1&nbsp;% der Moleküle ein Proton abgibt.</dd>
+        </div>
+      </dl>
+    </Abschnitt>
+
+    <Beispiel titel="Durchgerechnet: Wie viel Ester entsteht?">
+      <Fragment slot="aufgabe">
+        <p>1&nbsp;mol Essigsäure reagiert mit 1&nbsp;mol Ethanol. Die Gleichgewichtskonstante ist <i>K</i><sub>C</sub>&nbsp;=&nbsp;4. Welche Stoffmengen liegen im Gleichgewicht vor?</p>
+        <p class="reaktion"><Formel f="CH3COOH" /> + <Formel f="C2H5OH" /><Pfeil art="gleichgewicht" /><Formel f="CH3COOC2H5" /> + <Formel f="H2O" /></p>
+      </Fragment>
+      <p slot="idee">Für jedes Molekül Ester verschwinden ein Molekül Säure und ein Molekül Alkohol. Eine einzige Unbekannte reicht also.</p>
+      <Schritt>
+        <table slot="rechnung" class="bilanz zahl">
+          <caption class="nur-vorlesen">Stoffmengen in mol</caption>
+          <thead><tr><th scope="col"><i>n</i> in mol</th><th scope="col">Start</th><th scope="col">Gleichgewicht</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Säure</th><td>1</td><td>1 − <i>x</i></td></tr>
+            <tr><th scope="row">Alkohol</th><td>1</td><td>1 − <i>x</i></td></tr>
+            <tr><th scope="row">Ester</th><td>0</td><td><i>x</i></td></tr>
+            <tr><th scope="row">Wasser</th><td>0</td><td><i>x</i></td></tr>
+          </tbody>
+        </table>
+        <p>Erst die Bilanz. <i>x</i> ist die Stoffmenge Ester in mol, die sich bis zum Gleichgewicht bildet.</p>
+      </Schritt>
+      <Schritt>
+        <math slot="rechnung" display="block">
+          <msub><mi>K</mi><mi mathvariant="normal">C</mi></msub><mo>=</mo>
+          <mfrac><mrow><mi>x</mi><mspace width="0.2em"></mspace><mtext>mol</mtext><mo>·</mo><mi>x</mi><mspace width="0.2em"></mspace><mtext>mol</mtext></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo>)</mo></mrow><mn>2</mn></msup><mspace width="0.2em"></mspace><msup><mtext>mol</mtext><mn>2</mn></msup></mrow></mfrac>
+          <mo>=</mo><mn>4</mn>
+        </math>
+        <p>Massenwirkungsgesetz: Produkte nach oben, Edukte nach unten. Volumen und mol kürzen sich, <i>K</i><sub>C</sub> hat hier keine Einheit.</p>
+      </Schritt>
+      <Schritt>
+        <math slot="rechnung" display="block"><mfrac><mi>x</mi><mrow><mn>1</mn><mo>−</mo><mi>x</mi></mrow></mfrac><mo>=</mo><mn>2</mn></math>
+        <p>Auf beiden Seiten die Wurzel. Nur +2 ist sinnvoll, denn <i>x</i> liegt zwischen 0 und 1.</p>
+      </Schritt>
+      <Schritt>
+        <Fragment slot="rechnung">
+          <math display="block"><mi>x</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><mi>x</mi><mspace width="1em"></mspace><mo>⇒</mo><mspace width="1em"></mspace><mn>3</mn><mi>x</mi><mo>=</mo><mn>2</mn></math>
+          <span class="ergebnis"><math displaystyle="true"><mi>n</mi><mo>(</mo><mtext>Ester</mtext><mo>)</mo><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mspace width="0.2em"></mspace><mtext>mol</mtext><mo>≈</mo><mn>0,67</mn><mspace width="0.2em"></mspace><mtext>mol</mtext></math></span>
+        </Fragment>
+        <p>Ebenso 2/3&nbsp;mol Wasser. Übrig bleiben je 1/3&nbsp;mol Säure und Alkohol. Probe: (2/3)² geteilt durch (1/3)² ergibt 4.</p>
+      </Schritt>
+      <Fragment slot="kern">
+        <p>Der Wurzeltrick klappt nur, weil Säure und Alkohol in gleicher Menge starten. Sonst wartet eine quadratische Gleichung, und die gehört zum Leistungskurs.</p>
+      </Fragment>
+    </Beispiel>
+
+    <Abschnitt titel="Mehr Alkohol, mehr Ester">
+      <Diagramm
+        beschreibung={`Umgesetzte Essigsäure im Gleichgewicht gegen die eingesetzte Stoffmenge Ethanol bei 1 mol Säure und K gleich 4. Bei 1 mol Ethanol ${prozent(1)}, bei 3 mol ${prozent(3)}. Die Kurve wird immer flacher.`}
+        x={[0, 5]} y={[0, 100]} xStriche={[0, 1, 2, 3, 4, 5]} yStriche={[0, 25, 50, 75, 100]}
+        xName="eingesetztes Ethanol in mol" yName="umgesetzte Säure in %"
+        kurven={[{ punkte: kurve }]}
+        marken={[
+          { x: 1, y: ester(1) * 100, text: `1 mol: ${prozent(1)}`, dx: 10, dy: 18 },
+          { x: 3, y: ester(3) * 100, text: `3 mol: ${prozent(3)}`, dx: 0, dy: 24, anker: 'middle' },
+        ]}
+      >
+        <p>Dieselbe Aufgabe, nur mit mehr Ethanol. Mit 3&nbsp;mol setzt du {prozent(3)} der Säure um statt {prozent(1)}.</p>
+        <p>Das ist das Prinzip von Le Chatelier in Zahlen. Jedes weitere Mol bringt weniger, ganz auf 100&nbsp;% kommst du so nie.</p>
+      </Diagramm>
+    </Abschnitt>
+
+    <Abschnitt titel="Themen von Q1 bis Q4">
+      <ol role="list" class="phasen">
+        <li><h3><span>Q1</span> Stoffgruppen</h3><p>Bindungen und zwischenmolekulare Kräfte, Alkanole, Aldehyde und Ketone, Carbonsäuren und Ester.</p><p class="lk"><strong>Im LK außerdem:</strong> S<sub>N</sub>1 und S<sub>N</sub>2, Benzol und elektrophile Substitution.</p></li>
+        <li><h3><span>Q2</span> Naturstoffe und Kunststoffe</h3><p>Aminosäuren, Proteine, Kohlenhydrate, Polymerisation und Polykondensation, Recycling.</p><p class="lk"><strong>Im LK außerdem:</strong> isoelektrischer Punkt, Dünnschichtchromatografie, Polyurethane.</p></li>
+        <li><h3><span>Q3</span> Gleichgewichte</h3><p>Massenwirkungsgesetz, Le Chatelier, Säuren und Basen, Titration, Redoxreaktionen, Elektrolyse.</p><p class="lk"><strong>Im LK außerdem:</strong> Haber-Bosch-Verfahren, pH schwacher Säuren, Titrationskurven.</p></li>
+        <li><h3><span>Q4</span> Energie</h3><p>Reaktionsenthalpie, Satz von Hess, Reaktionsgeschwindigkeit und Stoßtheorie.</p><p class="lk"><strong>Im LK außerdem:</strong> Entropie, freie Enthalpie, Gibbs-Helmholtz-Gleichung.</p></li>
+      </ol>
+    </Abschnitt>
+
+    <Abschnitt titel="Osterkurs, Wochengruppe oder Einzelstunde" getoent>
+      <Angebote angebote={[
+        { id: 'osterkurs', satz: 'Nach den Ferien bleiben noch gut zwei Wochen bis zur Prüfung, genug Zeit für das, was im Kurs noch gewackelt hat.' },
+        { id: 'wochengruppe', satz: 'Für alle, die schon vor Ostern anfangen wollen.' },
+        { id: 'einzelstunde', satz: 'Wenn es an einem bestimmten Thema hängt.' },
+      ]}>
+        <p>Die genauen Tage des Osterkurses stehen noch nicht fest. Wenn du jetzt anfragst, schreibe ich dir, sobald es Termine gibt.</p>
+      </Angebote>
+    </Abschnitt>
+
+    <Abschnitt titel="Fragen zum Abiturkurs" seitlich>
+      <div>
+        <Frage frage="Reicht der Osterkurs, wenn mir viel fehlt?">
+          <p>Vier Tage reichen zum Wiederholen und Üben, nicht um zwei Schuljahre nachzuholen. Wenn dir ganze Themen fehlen, fang lieber früher mit der Wochengruppe oder ein paar Einzelstunden an.</p>
+        </Frage>
+        <Frage frage="Ich schreibe im Grundkurs. Bin ich hier richtig?">
+          <p>Ja. Ein großer Teil des Stoffs ist in beiden Kursen gleich, der Leistungskurs geht an einigen Stellen weiter. Schreib in die Anfrage, welchen Kurs du hast und welche Themen dir Sorgen machen.</p>
+        </Frage>
+        <Frage frage="Ich bin noch nicht 18. Kann ich mich selbst anmelden?">
+          <p>Fragen kannst du immer. Den Vertrag schließt dann ein Elternteil ab. Am einfachsten füllt ihr die Anfrage gemeinsam aus.</p>
+        </Frage>
+      </div>
+    </Abschnitt>
+
+    <AnfragePlatz gruppe="oberstufe" titel="Komm in die Probestunde">
+      <p>90&nbsp;Minuten, online und kostenlos. Schreib dazu, ob du Grund- oder Leistungskurs hast.</p>
+    </AnfragePlatz>
+
+    <Weiter links={[
+      { href: '/#kurse', text: 'Alle Kurse und Preise im Überblick', satz: 'Auch zu zweit oder als eigene Kleingruppe.' },
+      { href: '/chemie-nachhilfe-biologie/', text: 'Isoelektrischer Punkt von Glycin, Schritt für Schritt', satz: 'Ein LK-Thema aus Q2, vorgerechnet.' },
+      { href: '/chemie-nachhilfe-pharmazie/', text: 'Nach dem Abi: Chemie im Pharmaziestudium', satz: 'So geht es mit Säuren und Basen weiter.' },
+    ]} />
+  </div>
+</Seite>
+
+<style>
+  .termine {
+    border-left: 3px solid var(--akzent);
+  }
+  .termine li {
+    padding: 0.4rem 0 0.4rem 1.5rem;
+  }
+  .termine li + li {
+    margin-top: 1.75rem;
+  }
+  .termine span {
+    display: block;
+    color: var(--text-2);
+    font-size: 1rem;
+  }
+  .termine strong {
+    display: block;
+    font-family: var(--schrift-titel);
+    font-size: clamp(1.45rem, 1.2rem + 1.3vw, 2.3rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .selbst {
+    max-width: 20em;
+    margin-bottom: 2rem;
+    color: var(--akzent);
+    font-family: var(--schrift-titel);
+    font-size: clamp(1.5rem, 1.25rem + 1.3vw, 2.3rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .fehler {
+    display: grid;
+    gap: 2.25rem 3rem;
+  }
+  .fehler dt {
+    margin-bottom: 0.7rem;
+    font-family: var(--schrift-titel);
+    font-size: var(--g-h3);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+  }
+  .fehler dd {
+    max-width: 41rem;
+    margin: 0;
+  }
+  @media (min-width: 60rem) {
+    .fehler > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+      gap: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--linie);
+    }
+  }
+  .gleichung {
+    white-space: nowrap;
+  }
+  .reaktion {
+    font-size: 1.1em;
+  }
+  .bilanz {
+    border-collapse: collapse;
+    font-size: 1rem;
+  }
+  .bilanz th,
+  .bilanz td {
+    padding: 0.25rem clamp(0.45rem, 2vw, 0.9rem);
+    border-bottom: 1px solid var(--linie);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .bilanz th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+  .phasen {
+    display: grid;
+    gap: 2.5rem clamp(2.5rem, 6vw, 5.5rem);
+  }
+  @media (min-width: 46rem) {
+    .phasen {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .phasen h3 {
+    display: flex;
+    gap: 0.6em;
+    align-items: baseline;
+    margin-bottom: 0.6rem;
+  }
+  .phasen h3 span {
+    color: var(--akzent);
+  }
+  .phasen p {
+    max-width: 34rem;
+  }
+  .phasen .lk {
+    margin-top: 0.5rem;
+    color: var(--text-2);
+  }
+</style>

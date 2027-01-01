@@ -1,0 +1,236 @@
+---
+import Seite from '../layouts/Seite.astro';
+import Formel from '../components/Formel.astro';
+import Pfeil from '../components/Pfeil.astro';
+import ThemaKopf from '../components/thema/ThemaKopf.astro';
+import Abschnitt from '../components/thema/Abschnitt.astro';
+import Beispiel from '../components/thema/Beispiel.astro';
+import Schritt from '../components/thema/Schritt.astro';
+import PKs from '../components/thema/PKs.astro';
+import Diagramm from '../components/thema/Diagramm.astro';
+import Struktur from '../components/thema/Struktur.astro';
+import Angebote from '../components/thema/Angebote.astro';
+import Frage from '../components/thema/Frage.astro';
+import AnfragePlatz from '../components/thema/AnfragePlatz.astro';
+import Weiter from '../components/thema/Weiter.astro';
+import { euro, kurse } from '../lib/daten';
+import { themenseite } from '../lib/jsonld';
+
+const pfad = '/chemie-nachhilfe-pharmazie/';
+const krume = 'Chemie für Pharmazie';
+const jsonld = themenseite({
+  pfad, name: krume, thema: 'Chemie-Nachhilfe für Pharmazie',
+  angebote: [{ id: 'wochengruppe' }, { id: 'crashkurs' }, { id: 'einzelstunde' }],
+});
+const zuZweit = kurse.staffel.find((s) => s.id === 'zu-zweit');
+
+// Ionised fraction of a weak acid in percent.
+const PKS = 3.5;
+const ionisiert = (pH: number) => 100 / (1 + 10 ** (PKS - pH));
+const kurve = Array.from({ length: 121 }, (_, i): [number, number] => [i / 15, ionisiert(i / 15)]);
+
+// Acetylsalicylate anion, coordinates in bond lengths.
+const c = Math.cos(Math.PI / 6);
+const atome = [
+  { x: 0, y: 1 }, { x: c, y: 0.5 }, { x: c, y: -0.5 }, { x: 0, y: -1 }, { x: -c, y: -0.5 }, { x: -c, y: 0.5 },
+  { x: 0, y: 2 }, { x: -c, y: 2.5, zeichen: 'O' }, { x: c, y: 2.5, zeichen: 'O', ladung: '−', ladungBei: [0.32, 0.2] as [number, number] },
+  { x: 2 * c, y: 1, zeichen: 'O' }, { x: 3 * c, y: 0.5 }, { x: 3 * c, y: -0.5, zeichen: 'O' }, { x: 4 * c, y: 1 },
+];
+const bindungen: [number, number, 1 | 2, (1 | -1 | 0)?][] = [
+  [0, 1, 2, -1], [1, 2, 1], [2, 3, 2, -1], [3, 4, 1], [4, 5, 2, -1], [5, 0, 1],
+  [0, 6, 1], [6, 7, 2, 0], [6, 8, 1], [1, 9, 1], [9, 10, 1], [10, 11, 2, 0], [10, 12, 1],
+];
+---
+<Seite
+  titel="Chemie-Nachhilfe für Pharmazie in Frankfurt & online"
+  beschreibung="Chemie im Pharmaziestudium: Wochengruppe, Klausur-Crashkurs und Einzelstunden bei einem Chemiker. Online und in Frankfurt, Probestunde kostenlos."
+  pfad={pfad}
+  jsonld={jsonld}
+>
+  <ThemaKopf krume={krume} titel="Chemie-Nachhilfe für Pharmazie" knopf="Kostenlos ausprobieren">
+    Im Grundstudium kommen allgemeine, analytische und organische Chemie dicht hintereinander. Wir bringen Ordnung hinein und rechnen so lange, bis du jeden Schritt begründen kannst.
+    <figure slot="zeichen" class="molekuel">
+      <Struktur atome={atome} bindungen={bindungen} beschreibung="Skelettformel des Acetylsalicylat-Ions: Benzolring mit Carboxylatgruppe und dazu ortho-ständiger Acetoxygruppe" />
+      <figcaption class="klein">So liegt Acetylsalicylsäure im Blut fast vollständig vor: als Anion. Warum, steht unten.</figcaption>
+    </figure>
+  </ThemaKopf>
+
+  <div class="papier" data-grund="papier">
+    <Abschnitt titel="Für dich, wenn die Chemie dich überholt" seitlich>
+      <div class="prosa">
+        <p>Du studierst Pharmazie, weil dich Arzneimittel interessieren, und sitzt jetzt vor Titrationen, Löslichkeitsprodukten und Reaktionsmechanismen. In der Vorlesung klingt alles logisch. Am Übungsblatt fehlt dir der erste Schritt.</p>
+        <p>Genau dort fangen wir an. Du schickst mir vorher die Aufgabe, an der du hängst, und wir gehen sie in der Gruppe durch.</p>
+      </div>
+    </Abschnitt>
+
+    <Abschnitt titel="Wo es in Pharmazie oft hakt">
+      <ol class="stolper">
+        <li>
+          <h3>pH und pK<sub>S</sub> verschwimmen</h3>
+          <p>Der pK<sub>S</sub> gehört zum Stoff, der pH zur Lösung. Erst der Vergleich sagt dir, ob ein Molekül geladen ist. Liegt der pH über dem pK<sub>S</sub>, überwiegt die deprotonierte Form.</p>
+        </li>
+        <li>
+          <h3>Bei Aminen dreht sich alles um</h3>
+          <p>Eine Carbonsäure ist protoniert neutral, ein Amin ist protoniert geladen: <Formel f="R–NH3^+" />. Wer die Formel für Säuren blind übernimmt, vertauscht bei basischen Wirkstoffen die beiden Anteile.</p>
+        </li>
+        <li>
+          <h3>Der Faktor 2 in der Titration</h3>
+          <p>1&nbsp;mol Schwefelsäure verbraucht 2&nbsp;mol Natronlauge. Wer <i>c</i>&nbsp;·&nbsp;<i>V</i> auf beiden Seiten einfach gleichsetzt, findet doppelt so viel Säure, wie da ist. Deshalb steht bei uns die Reaktionsgleichung vor jeder Rechnung.</p>
+        </li>
+      </ol>
+    </Abschnitt>
+
+    <Beispiel titel="Durchgerechnet: Wann ist Acetylsalicylsäure geladen?">
+      <Fragment slot="aufgabe">
+        <p>Acetylsalicylsäure hat einen pK<sub>S</sub> von 3,5. Welcher Anteil ist bei pH&nbsp;1,5 ionisiert, etwa im Magen, und welcher bei pH&nbsp;7,4, also im Blut?</p>
+        <p>HA&nbsp;+&nbsp;<Formel f="H2O" /><Pfeil art="gleichgewicht" /><Formel f="A^-" />&nbsp;+&nbsp;<Formel f="H3O^+" /></p>
+      </Fragment>
+      <p slot="idee">Der Abstand zwischen pH und pK<sub>S</sub> liefert das Verhältnis der beiden Formen. Aus dem Verhältnis wird im zweiten Schritt der Anteil.</p>
+      <Schritt>
+        <math slot="rechnung" display="block"><mi mathvariant="normal">pH</mi><mo>=</mo><PKs /><mo>+</mo><mi mathvariant="normal">lg</mi><mspace width="0.15em"></mspace><mfrac><mrow><mi>c</mi><mo>(</mo><msup><mtext>A</mtext><mo>−</mo></msup><mo>)</mo></mrow><mrow><mi>c</mi><mo>(</mo><mtext>HA</mtext><mo>)</mo></mrow></mfrac></math>
+        <p>Henderson-Hasselbalch-Gleichung. Beide Konzentrationen stehen in mol/L, die Einheit kürzt sich.</p>
+      </Schritt>
+      <Schritt>
+        <math slot="rechnung" display="block"><mi>q</mi><mo>=</mo><mfrac><mrow><mi>c</mi><mo>(</mo><msup><mtext>A</mtext><mo>−</mo></msup><mo>)</mo></mrow><mrow><mi>c</mi><mo>(</mo><mtext>HA</mtext><mo>)</mo></mrow></mfrac><mo>=</mo><msup><mn>10</mn><mrow><mi mathvariant="normal">pH</mi><mo>−</mo><PKs /></mrow></msup></math>
+        <p>Nach dem Verhältnis umgestellt. Ich nenne es <i>q</i>.</p>
+      </Schritt>
+      <Schritt>
+        <math slot="rechnung" display="block"><mi>α</mi><mo>=</mo><mfrac><mrow><mi>c</mi><mo>(</mo><msup><mtext>A</mtext><mo>−</mo></msup><mo>)</mo></mrow><mrow><mi>c</mi><mo>(</mo><mtext>HA</mtext><mo>)</mo><mo>+</mo><mi>c</mi><mo>(</mo><msup><mtext>A</mtext><mo>−</mo></msup><mo>)</mo></mrow></mfrac><mo>=</mo><mfrac><mi>q</mi><mrow><mn>1</mn><mo>+</mo><mi>q</mi></mrow></mfrac></math>
+        <p>Der Anteil bezieht sich auf alles, was da ist. Diesen Schritt vergisst man leicht: <i>q</i> ist noch kein Prozentwert.</p>
+      </Schritt>
+      <Schritt>
+        <Fragment slot="rechnung">
+          <math display="block"><mi>q</mi><mo>=</mo><msup><mn>10</mn><mrow><mn>1,5</mn><mo>−</mo><mn>3,5</mn></mrow></msup><mo>=</mo><mn>0,01</mn></math>
+          <span class="ergebnis"><math displaystyle="true"><mi>α</mi><mo>=</mo><mfrac><mn>0,01</mn><mn>1,01</mn></mfrac><mo>≈</mo><mn>1</mn><mspace width="0.2em"></mspace><mo>%</mo></math></span>
+        </Fragment>
+        <p>pH&nbsp;1,5 liegt zwei Einheiten unter dem pK<sub>S</sub>. Fast alles ist ungeladen.</p>
+      </Schritt>
+      <Schritt>
+        <Fragment slot="rechnung">
+          <math display="block"><mi>q</mi><mo>=</mo><msup><mn>10</mn><mrow><mn>7,4</mn><mo>−</mo><mn>3,5</mn></mrow></msup><mo>≈</mo><mn>7943</mn></math>
+          <span class="ergebnis"><math displaystyle="true"><mi>α</mi><mo>=</mo><mfrac><mn>7943</mn><mn>7944</mn></mfrac><mo>≈</mo><mn>99,99</mn><mspace width="0.2em"></mspace><mo>%</mo></math></span>
+        </Fragment>
+        <p>pH&nbsp;7,4 liegt 3,9 Einheiten darüber. Fast alles ist Anion.</p>
+      </Schritt>
+      <Fragment slot="kern">
+        <p>Ungeladene Moleküle kommen leichter durch Membranen, geladene lösen sich besser in Wasser. Nach dieser Rechnung wäre der Magen der ideale Ort für die Aufnahme. Trotzdem wird der größere Teil im Dünndarm aufgenommen, denn dessen Oberfläche ist viel größer. Eine richtige Rechnung ersetzt nicht den Blick aufs Ganze.</p>
+      </Fragment>
+    </Beispiel>
+
+    <Abschnitt titel="Die Kurve dahinter">
+      <Diagramm
+        beschreibung="Ionisierter Anteil von Acetylsalicylsäure in Prozent gegen den pH-Wert von 0 bis 8. S-förmige Kurve: 1 Prozent bei pH 1,5, 50 Prozent bei pH 3,5, 99,99 Prozent bei pH 7,4."
+        x={[0, 8]} y={[0, 100]} xStriche={[0, 1, 2, 3, 4, 5, 6, 7, 8]} yStriche={[0, 25, 50, 75, 100]}
+        xName="pH" yName="ionisierter Anteil in %"
+        kurven={[{ punkte: kurve }]} lote={[PKS]}
+        marken={[
+          { x: 1.5, y: ionisiert(1.5), text: '1 %', dy: -12, anker: 'middle' },
+          { x: PKS, y: 50, text: 'pH = pK<tspan dy="3" font-size="10">S</tspan><tspan dy="-3">: 50 %</tspan>', dx: 12, dy: 5 },
+          { x: 7.4, y: ionisiert(7.4), text: '99,99 %', dy: 22, anker: 'middle' },
+        ]}
+      >
+        <p>Zum Merken: Bei pH&nbsp;=&nbsp;pK<sub>S</sub> liegt genau die Hälfte ionisiert vor. Eine Einheit darüber sind es 91&nbsp;%, zwei Einheiten darüber 99&nbsp;%.</p>
+        <p>Die Kurve sieht für jede einprotonige Säure gleich aus. Nur der pK<sub>S</sub> schiebt sie nach links oder rechts.</p>
+      </Diagramm>
+    </Abschnitt>
+
+    <Abschnitt titel="Was wir üben können" seitlich>
+      <dl class="themen">
+        <div><dt>Allgemeine und anorganische Chemie</dt><dd>Stöchiometrie, Bindung, Komplexe, Löslichkeitsprodukt, Redoxgleichungen</dd></div>
+        <div><dt>Säuren, Basen, Puffer</dt><dd>pH-Berechnung, Pufferkapazität, mehrprotonige Säuren</dd></div>
+        <div><dt>Quantitative Analytik</dt><dd>Säure-Base-, Redox- und Komplextitration, Wahl des Indikators, Gehalt berechnen</dd></div>
+        <div><dt>Organische Chemie</dt><dd>Funktionelle Gruppen, Stereochemie, Substitution, Eliminierung, Carbonylreaktionen</dd></div>
+      </dl>
+    </Abschnitt>
+
+    <Abschnitt titel="Jede Woche oder kompakt vor der Klausur" getoent>
+      <Angebote angebote={[
+        { id: 'wochengruppe', satz: 'Ein fester Termin pro Woche. So bleibt nichts bis zur Klausurphase liegen.' },
+        { id: 'crashkurs', satz: 'Zwei Tage Wiederholung und Aufgaben, kurz bevor es ernst wird.' },
+        { id: 'einzelstunde', satz: 'Für eine einzelne Lücke, zum Beispiel Komplextitrationen.' },
+      ]}>
+        <p><a href="/#kurse">So staffeln sich die Preise nach Gruppengröße</a></p>
+      </Angebote>
+    </Abschnitt>
+
+    <Abschnitt titel="Fragen aus der Pharmazie" seitlich>
+      <div>
+        <Frage frage="Kennst du die Klausuren an meiner Uni?">
+          <p>Ich verspreche dir kein Insiderwissen. Mein Angebot ist unabhängig von jeder Universität. Bring Skript und Übungsblätter mit, dann arbeiten wir an dem, was bei dir wirklich drankommt.</p>
+        </Frage>
+        <Frage frage="Können wir als Lerngruppe kommen?">
+          <p>Ja. Ab {kurse.wochengruppe.mindestens} Personen gilt der Gruppenpreis. Zu zweit zahlt jeder {zuZweit && euro(zuZweit.preis)} pro Stunde.</p>
+        </Frage>
+        <Frage frage="Was, wenn mir schon die Grundlagen fehlen?">
+          <p>Dann sag es gleich in der Anfrage. Stoffmenge, Konzentration und Reaktionsgleichung holen wir zuerst nach, denn darauf baut fast jede Analytikaufgabe auf.</p>
+        </Frage>
+      </div>
+    </Abschnitt>
+
+    <AnfragePlatz gruppe="pharmazie" titel="Bring deine Aufgabe mit">
+      <p>In der kostenlosen Probestunde siehst du, wie ich erkläre. Danach entscheidest du, ob es weitergeht.</p>
+    </AnfragePlatz>
+
+    <Weiter links={[
+      { href: '/', text: 'Wer hinter Einfach Chemie steht', satz: 'Startseite mit Kursen, Ablauf und Person.' },
+      { href: '/chemie-nachhilfe-medizin/', text: 'Blutpuffer berechnen, Schritt für Schritt', satz: 'Dieselbe Gleichung, diesmal mit gelöstem Gas.' },
+      { href: '/chemie-nachhilfe-biologie/', text: 'Organische Chemie: wo Mechanismen schiefgehen', satz: 'Elektronenpfeile und Nucleophile, kurz erklärt.' },
+    ]} />
+  </div>
+</Seite>
+
+<style>
+  .molekuel {
+    max-width: 25rem;
+    color: var(--akzent);
+  }
+  .molekuel .klein {
+    margin-top: 1.25rem;
+  }
+  .stolper {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 4vw, 3.5rem);
+    padding: 0;
+    list-style: none;
+    counter-reset: stolper;
+  }
+  .stolper li {
+    counter-increment: stolper;
+  }
+  .stolper li::before {
+    content: counter(stolper);
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--akzent);
+    font-family: var(--schrift-titel);
+    font-size: 3.25rem;
+    font-weight: 300;
+    line-height: 1;
+  }
+  .stolper h3 {
+    margin-bottom: 0.7rem;
+  }
+  .stolper p {
+    max-width: 38rem;
+  }
+  @media (min-width: 60rem) {
+    .stolper {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .themen div {
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--linie);
+  }
+  .themen dt {
+    font-family: var(--schrift-titel);
+    font-size: 1.3rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .themen dd {
+    max-width: 41rem;
+    margin: 0.2rem 0 0;
+    color: var(--text-2);
+  }
+</style>

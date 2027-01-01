@@ -1,0 +1,113 @@
+---
+/** Small line chart, calculated at build time. Labels may contain <tspan> markup; values come from the page. */
+interface Kurve { punkte: [number, number][]; zweite?: boolean }
+interface Marke { x: number; y: number; text?: string; dx?: number; dy?: number; anker?: 'start' | 'middle' | 'end'; zweite?: boolean; ohnePunkt?: boolean }
+interface Props {
+  beschreibung: string;
+  x: [number, number];
+  y: [number, number];
+  xStriche: number[];
+  yStriche: number[];
+  xName: string;
+  yName: string;
+  yText?: (v: number) => string;
+  kurven: Kurve[];
+  marken?: Marke[];
+  /** Dashed guide lines at these x values. */
+  lote?: number[];
+}
+const { beschreibung, x, y, xStriche, yStriche, xName, yName, yText, kurven, marken = [], lote = [] } = Astro.props;
+const B = 350, H = 285, L = 46, R = 14, O = 34, U = 48;
+const px = (v: number) => +(L + ((v - x[0]) / (x[1] - x[0])) * (B - L - R)).toFixed(2);
+const py = (v: number) => +(H - U - ((v - y[0]) / (y[1] - y[0])) * (H - U - O)).toFixed(2);
+const zahl = (v: number) => String(v).replace('.', ',').replace('-', '−');
+---
+<figure class="diagramm">
+  <svg viewBox={`0 0 ${B} ${H}`} role="img" aria-label={beschreibung}>
+    {yStriche.map((v) => <><line class="gitter" x1={L} x2={B - R} y1={py(v)} y2={py(v)}></line><text x={L - 8} y={py(v) + 4.5} text-anchor="end">{yText ? yText(v) : zahl(v)}</text></>)}
+    {xStriche.map((v) => <><line class="strich" x1={px(v)} x2={px(v)} y1={H - U} y2={H - U + 5}></line><text x={px(v)} y={H - U + 20} text-anchor="middle">{zahl(v)}</text></>)}
+    <line class="strich" x1={L} x2={B - R} y1={H - U} y2={H - U}></line>
+    <text class="name" x={L + (B - L - R) / 2} y={H - 8} text-anchor="middle" set:html={xName} />
+    <text class="name" x="2" y="15" set:html={yName} />
+    {lote.map((v) => <line class="lot" x1={px(v)} x2={px(v)} y1={O} y2={H - U}></line>)}
+    {kurven.map((k) => <path class:list={['kurve', { zweite: k.zweite }]} d={'M' + k.punkte.map(([a, b]) => `${px(a)} ${py(b)}`).join('L')}></path>)}
+    {marken.map((m) => <>
+      {!m.ohnePunkt && <circle class:list={['punkt', { zweite: m.zweite }]} cx={px(m.x)} cy={py(m.y)} r="5"></circle>}
+      {m.text && <text class="marke" x={px(m.x) + (m.dx ?? 0)} y={py(m.y) + (m.dy ?? 0)} text-anchor={m.anker ?? 'start'} set:html={m.text} />}
+    </>)}
+  </svg>
+  <figcaption><slot /></figcaption>
+</figure>
+
+<style>
+  .diagramm {
+    display: grid;
+    gap: 1.25rem 3rem;
+    align-items: center;
+  }
+  @media (min-width: 52rem) {
+    .diagramm {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+  }
+  svg {
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
+    overflow: visible;
+  }
+  text {
+    fill: var(--text-2);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 52rem) {
+    text {
+      font-size: 11.5px;
+    }
+  }
+  .marke {
+    fill: var(--text);
+    font-weight: 650;
+    paint-order: stroke;
+    stroke: var(--grund);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .gitter {
+    stroke: var(--linie);
+    stroke-width: 1;
+  }
+  .strich {
+    stroke: var(--text-2);
+    stroke-width: 1;
+  }
+  .lot {
+    stroke: var(--text-2);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+  }
+  .kurve {
+    fill: none;
+    stroke: var(--akzent);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  .kurve.zweite {
+    stroke: var(--gelb-text);
+  }
+  .punkt {
+    fill: var(--akzent);
+    stroke: var(--grund);
+    stroke-width: 2;
+  }
+  .punkt.zweite {
+    fill: var(--gelb-text);
+  }
+  figcaption {
+    max-width: 34rem;
+  }
+  figcaption :global(p + p) {
+    margin-top: 0.8em;
+  }
+</style>
