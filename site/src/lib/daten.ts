@@ -66,6 +66,9 @@ const NBSP = '\u00a0';
 /** 20 → "20 €" with a non-breaking space. */
 export const euro = (betrag: number): string => `${betrag}${NBSP}€`;
 
+/** Keeps "3–8", "p-Orbitale" or "π-Bindung" on one line: a word joiner after the dash. */
+export const ungetrennt = (text: string): string => text.replace(/(?<=[\dpsπ])([-–])(?=[\dA-ZÄÖÜ])/g, '$1\u2060');
+
 const gruppenstufe = kurse.staffel.find((s) => s.ab) ?? kurse.staffel[kurse.staffel.length - 1];
 if (!gruppenstufe) throw new Error('kurse.yaml: staffel is empty');
 
@@ -96,12 +99,12 @@ export function angebot(id: AngebotId): Angebot {
     }
     case 'wochengruppe': {
       const w = kurse.wochengruppe;
-      return { id, name: w.name, dauer: `${w.minuten}${NBSP}Min.`, personen: `${w.personen} Personen`, preis: w.preis, einheit: `pro Person und Termin` };
+      return { id, name: w.name, dauer: `${w.minuten}${NBSP}Min.`, personen: ungetrennt(`${w.personen}${NBSP}Personen`), preis: w.preis, einheit: `pro Person und Termin` };
     }
     default: {
       const k = kurse[id];
       return {
-        id, name: k.name, dauer: k.dauer.replace(/ (Tage|Std\.)/g, `${NBSP}$1`), personen: `${k.personen} Personen`,
+        id, name: k.name, dauer: k.dauer.replace(/ (Tage|Std\.)/g, `${NBSP}$1`), personen: ungetrennt(`${k.personen}${NBSP}Personen`),
         preis: k.preis, einheit: 'pro Person, Festpreis', hinweis: k.termin || k.zeitraum,
       };
     }

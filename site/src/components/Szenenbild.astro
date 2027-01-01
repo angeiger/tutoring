@@ -1,0 +1,27 @@
+---
+/** One picture with art direction: landscape still on wide screens, portrait still elsewhere. */
+import { getImage } from 'astro:assets';
+interface Props {
+  quer: ImageMetadata;
+  hoch: ImageMetadata;
+  alt: string;
+  /** CSS width of the picture on wide screens. */
+  breiteQuer: string;
+  eilig?: boolean;
+  class?: string;
+}
+const { quer, hoch, alt, breiteQuer, eilig = false, class: klasse } = Astro.props;
+const WEIT = '(min-width: 56.25rem) and (min-aspect-ratio: 1/1)';
+const satz = async (src: ImageMetadata, format: 'avif' | 'webp', breiten: number[], qualitaet: number) =>
+  (await getImage({ src, format, quality: qualitaet, widths: breiten.filter((b) => b <= src.width) })).srcSet.attribute;
+const Q = [900, 1400, 2000];
+const H = [480, 720, 1000];
+const ersatz = await getImage({ src: hoch, format: 'webp', width: Math.min(720, hoch.width), quality: 70 });
+---
+<picture class={klasse}>
+  <source media={WEIT} type="image/avif" srcset={await satz(quer, 'avif', Q, 55)} sizes={breiteQuer} width={quer.width} height={quer.height} />
+  <source media={WEIT} type="image/webp" srcset={await satz(quer, 'webp', Q, 70)} sizes={breiteQuer} width={quer.width} height={quer.height} />
+  <source type="image/avif" srcset={await satz(hoch, 'avif', H, 50)} sizes="100vw" width={hoch.width} height={hoch.height} />
+  <source type="image/webp" srcset={await satz(hoch, 'webp', H, 70)} sizes="100vw" width={hoch.width} height={hoch.height} />
+  <img src={ersatz.src} alt={alt} width={hoch.width} height={hoch.height} loading={eilig ? 'eager' : 'lazy'} fetchpriority={eilig ? 'high' : undefined} decoding="async" />
+</picture>

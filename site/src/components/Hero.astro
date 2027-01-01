@@ -1,0 +1,129 @@
+---
+import Szenenbild from './Szenenbild.astro';
+import quer from '../assets/3d/hero-quer.png';
+import hoch from '../assets/3d/hero-hoch.png';
+---
+<section class="hero dunkel" data-grund="dunkel" data-hero>
+  <Szenenbild class="hero__bild" quer={quer} hoch={hoch} alt="" breiteQuer="100vw" eilig />
+  <div class="hero__inhalt breite">
+    <div class="hero__text">
+      <h1>
+        <span class="hero__dach">Chemie-Nachhilfe in Frankfurt und online</span>
+        <span class="nur-vorlesen">: </span>
+        Wir nehmen Chemie <span class="hero__zerlegt">auseinander,</span> bis sie einfach ist.
+      </h1>
+      <p class="hero__satz">Kleine Gruppen und Einzelstunden für Oberstufe, Abitur, Pharmazie, Medizin und Biologie.</p>
+      <div class="hero__wege">
+        <a class="knopf" href="#anfrage">Kostenlose Probestunde anfragen</a>
+        <a class="textlink" href="#kurse">Direkt zu den Kursen</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    min-height: calc(100svh - var(--kopf));
+    overflow: clip;
+  }
+  .hero :global(.hero__bild) {
+    position: absolute;
+    inset: calc(var(--kopf) * -1) 0 0;
+  }
+  .hero :global(.hero__bild img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 26.5%;
+  }
+  .hero__inhalt {
+    position: relative;
+    display: grid;
+    align-items: end;
+    padding-block: 2rem 1.75rem;
+  }
+  h1 {
+    max-width: 11.5em;
+  }
+  .hero__dach {
+    display: block;
+    margin-bottom: 0.9rem;
+    color: var(--akzent);
+    font-family: var(--schrift-text);
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.25rem);
+    font-weight: 650;
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+  /* The word does what it says. */
+  .hero__zerlegt {
+    display: block;
+    letter-spacing: 0.055em;
+  }
+  .hero__satz {
+    max-width: 33rem;
+    margin-top: 1.1rem;
+    color: var(--text-2);
+    font-size: clamp(1.0625rem, 1rem + 0.5vw, 1.35rem);
+    line-height: 1.45;
+  }
+  .hero__wege {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.75rem;
+    margin-top: 1.4rem;
+  }
+  .hero__wege .textlink {
+    color: var(--text);
+    text-decoration-color: var(--akzent);
+  }
+
+  @media (max-width: 56.24rem), (max-aspect-ratio: 1/1) {
+    /* Text never sits on the bare cloud. */
+    .hero__inhalt::before {
+      content: '';
+      position: absolute;
+      inset: 3rem 0 0;
+      background: linear-gradient(transparent 10%, var(--dunkel) 42%);
+    }
+    .hero__text {
+      position: relative;
+    }
+    .hero__dach {
+      color: var(--text);
+    }
+  }
+  @media (max-width: 30rem) {
+    .hero__wege .knopf {
+      width: 100%;
+    }
+  }
+  @media (min-width: 56.25rem) and (min-aspect-ratio: 1/1) {
+    .hero :global(.hero__bild img) {
+      object-position: 70% 52%;
+    }
+    .hero__inhalt::before {
+      content: '';
+      position: absolute;
+      inset: 0 45% 0 0;
+      background: linear-gradient(90deg, var(--dunkel) 30%, transparent);
+      opacity: 0.8;
+    }
+    .hero__text {
+      position: relative;
+    }
+    .hero__inhalt {
+      align-items: center;
+      padding-bottom: 6rem;
+    }
+    .hero__satz {
+      margin-top: 1.75rem;
+    }
+    .hero__wege {
+      margin-top: 2.25rem;
+    }
+  }
+</style>

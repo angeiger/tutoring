@@ -56,6 +56,7 @@ const ziel = pfad.startsWith('/chemie-') || pfad === '/' ? '#anfrage' : '/#anfra
     white-space: nowrap;
   }
   .kopf__marke :global(.logo) {
+    flex: none;
     width: 1.9rem;
     color: var(--akzent);
   }
@@ -138,9 +139,17 @@ const ziel = pfad.startsWith('/chemie-') || pfad === '/' ? '#anfrage' : '/#anfra
   .menue__liste li:last-child a {
     border-bottom: 0;
   }
-  @media (max-width: 24rem) {
+  @media (max-width: 26rem) {
     .kopf__marke {
-      font-size: 1.1rem;
+      gap: 0.45rem;
+      font-size: 1.125rem;
+    }
+    .kopf__marke :global(.logo) {
+      width: 1.65rem;
+    }
+    .kopf__reihe .knopf {
+      padding-inline: 0.8em;
+      font-size: 0.9375rem;
     }
   }
 </style>

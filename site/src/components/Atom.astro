@@ -1,0 +1,127 @@
+---
+/**
+ * The dismantled atom. This markup is complete on its own (stage C: stills, one after another).
+ * scripts/reise.ts turns it into the pinned live scene where the device can carry it.
+ */
+import Szenenbild from './Szenenbild.astro';
+import { parse } from 'yaml';
+import roh from '../content/atom.yaml?raw';
+import Logo from './Logo.astro';
+import { ungetrennt } from '../lib/daten';
+
+interface Ebene { id: string; bild: string; titel: string; text: string; kommt_vor?: string[]; alt: string }
+const ebenen = (parse(roh) as Ebene[]).map((e) => ({ ...e, titel: ungetrennt(e.titel), text: ungetrennt(e.text) }));
+const bilder = import.meta.glob<{ default: ImageMetadata }>('../assets/3d/[1-7]-*.png', { eager: true });
+const bild = (name: string, lage: 'quer' | 'hoch') => bilder[`../assets/3d/${name}-${lage}.png`]?.default;
+---
+<section class="atom dunkel" id="atom" data-grund="dunkel" data-atom aria-labelledby="atom-titel">
+  {ebenen.map((e, i) => {
+    const quer = bild(e.bild, 'quer');
+    const hoch = bild(e.bild, 'hoch');
+    const Titel = i === 0 ? 'h2' : 'h3';
+    return (
+      <article class="ebene" data-ebene={e.id}>
+        <span class="ebene__marke" id={`ebene-${e.id}`}></span>
+        <div class="ebene__tafel breite">
+          <div class="ebene__text">
+            <Titel id={i === 0 ? 'atom-titel' : undefined}>{e.titel}</Titel>
+            <p>{e.text}</p>
+            {e.kommt_vor && <p class="ebene__vor"><span>Kommt vor in</span> {e.kommt_vor.join(', ')}</p>}
+          </div>
+          <div class="ebene__bild">
+            {quer && hoch && <Szenenbild quer={quer} hoch={hoch} alt={e.alt} breiteQuer="58vw" />}
+          </div>
+        </div>
+      </article>
+    );
+  })}
+  <p class="atom__modell breite klein">Modell. Der Kern ist stark vergrößert dargestellt.</p>
+  <article class="ebene ebene--logo papier" data-ebene="logo" data-grund="papier">
+    <span class="ebene__marke" id="ebene-logo"></span>
+    <div class="ebene__tafel breite">
+      <div class="ebene__text">
+        <h3>Ein Fach: Chemie.</h3>
+        <a class="knopf" href="#anfrage">Kostenlose Probestunde anfragen</a>
+      </div>
+      <div class="ebene__bild"><Logo class="ebene__logo" /></div>
+    </div>
+  </article>
+</section>
+
+<style>
+  .atom {
+    position: relative;
+  }
+  .ebene {
+    position: relative;
+  }
+  .ebene__marke {
+    position: absolute;
+    top: 0;
+  }
+  .ebene__tafel {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 2.5rem;
+  }
+  .ebene__text :is(h2, h3) {
+    font-size: var(--g-h2);
+  }
+  .ebene__text p {
+    max-width: 30rem;
+    margin-top: 1.1rem;
+    font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+    line-height: 1.5;
+  }
+  .ebene__text .ebene__vor {
+    color: var(--text-2);
+    font-size: 1rem;
+  }
+  .ebene__vor span {
+    color: var(--akzent);
+    font-weight: 650;
+  }
+  .ebene__text .knopf {
+    margin-top: 1.75rem;
+  }
+  .ebene__bild {
+    order: -1;
+    margin-inline: calc(var(--rand) * -1);
+  }
+  .ebene__bild :global(img) {
+    width: 100%;
+  }
+  .ebene__bild :global(.ebene__logo) {
+    width: min(58vw, 24rem);
+    margin: 2rem auto;
+    color: var(--petrol);
+  }
+  .atom__modell {
+    padding-block: 0 3rem;
+  }
+
+  @media (min-width: 56.25rem) and (min-aspect-ratio: 1/1) {
+    .ebene__tafel {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      gap: 3rem;
+      padding-block: 0;
+    }
+    .ebene__bild {
+      order: 0;
+      margin-inline: 0 calc(var(--rand) * -1);
+    }
+    /* Exploded-view axis: one hairline runs through all stills. */
+    .ebene:not(.ebene--logo) .ebene__bild {
+      position: relative;
+    }
+    .ebene:not(.ebene--logo) .ebene__text {
+      padding-left: 1.75rem;
+      border-left: 1px solid var(--linie);
+      padding-block: clamp(5rem, 9vw, 9rem);
+    }
+    .ebene--logo .ebene__tafel {
+      min-height: 80vh;
+    }
+  }
+</style>

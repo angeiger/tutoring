@@ -1,0 +1,41 @@
+# Texte der Atomszene. Reihenfolge und Fortschrittswerte stehen in src/scene/choreografie.ts.
+- id: atom
+  bild: 1-atom
+  titel: Das ist Kohlenstoff.
+  text: Das wichtigste Atom der organischen Chemie. Wir nehmen es auseinander.
+  alt: Kohlenstoffatom als durchscheinende Glaskugel mit leuchtender Mitte
+- id: huelle
+  bild: 2-huelle
+  titel: Die Hülle
+  text: Wie weit die Elektronen reichen, bestimmt die Größe des Atoms. Daraus liest du Trends im ganzen Periodensystem ab.
+  kommt_vor: [Atomradius, Ionisierungsenergie, Elektronegativität]
+  alt: Die gläserne Hülle des Atoms, in zwei Hälften geöffnet
+- id: p-orbitale
+  bild: 3-p-orbitale
+  titel: Die 2p-Orbitale
+  text: Hier sitzen zwei der vier Außenelektronen. Überlappen zwei p-Orbitale seitlich, entsteht eine π-Bindung, der zweite Teil jeder Doppelbindung.
+  kommt_vor: [Alkene, Aromaten, Mechanismen]
+  alt: Drei hantelförmige p-Orbitale im rechten Winkel zueinander, zwei hell und eines blass, jede Hantel mit einer petrolfarbenen und einer gelben Keule
+- id: s-orbital
+  bild: 4-s-orbital
+  titel: Das 2s-Orbital
+  text: Mischt man es mit den p-Orbitalen, ergeben sich sp³, sp² und sp. So erklärst du, warum Methan ein Tetraeder ist und Ethen flach.
+  kommt_vor: [Hybridisierung, Molekülgeometrie]
+  alt: Aufgeschnittene Kugel des 2s-Orbitals, innen ist ein kleiner Bereich mit dem anderen Vorzeichen zu sehen
+- id: innere-schale
+  bild: 5-innere-schale
+  titel: Die innere Schale
+  text: "Zwei Elektronen dicht am Kern. Sie binden nicht, schirmen aber ab: Die Außenelektronen spüren nur rund die Hälfte der Kernladung."
+  kommt_vor: [Abschirmung, Periodensystem]
+  alt: Kleine, dichte Kugel des 1s-Orbitals
+- id: kern
+  bild: 6-kern
+  titel: Der Kern
+  text: Sechs Protonen machen Kohlenstoff zu Kohlenstoff. Die Zahl der Neutronen entscheidet über das Isotop. Maßstäblich wäre der Kern hier unsichtbar.
+  kommt_vor: [Isotope, Massenspektrometrie, NMR]
+  alt: Atomkern aus sechs gelben Protonen und sechs grauen Neutronen, dicht gepackt
+- id: benzol
+  bild: 7-benzol
+  titel: Und jetzt zusammen.
+  text: "Sechs Kohlenstoffatome, ein Ring, sechs Elektronen, die allen gehören: Benzol. Wer die Teile verstanden hat, versteht das Ganze."
+  alt: Benzolmolekül als regelmäßiges Sechseck mit durchgehenden π-Wolken ober- und unterhalb der Ringebene
