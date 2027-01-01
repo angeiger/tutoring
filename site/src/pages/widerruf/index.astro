@@ -1,0 +1,67 @@
+---
+import Rechtsseite from '../../components/recht/Rechtsseite.astro';
+import Kasten from '../../components/recht/Kasten.astro';
+import { angaben } from '../../lib/daten';
+
+// PLATZ FUER DAS WIDERRUFSFORMULAR: picked up as soon as components/Widerrufsformular.astro exists.
+const formular = Object.values(import.meta.glob<{ default: any }>('../../components/Widerrufsformular.astro', { eager: true }))[0]?.default;
+const Formular = formular;
+
+const { email } = angaben.kontakt;
+const anschrift = angaben.anschrift.join(', ');
+const adresse = new URL('/widerruf/#widerrufen', Astro.site).href;
+const inhalt = [
+  { id: 'widerrufen', text: 'Vertrag widerrufen' },
+  { id: 'kurz', text: 'Kurz erklärt' },
+  { id: 'belehrung', text: 'Widerrufsbelehrung' },
+  { id: 'muster', text: 'Muster-Widerrufsformular' },
+];
+---
+<Rechtsseite
+  titel="Widerruf – Einfach Chemie"
+  beschreibung="Vertrag widerrufen: online in zwei Schritten, per E-Mail oder mit dem Muster-Formular. Mit vollständiger Widerrufsbelehrung."
+  pfad="/widerruf/"
+  ueberschrift="Widerruf"
+  vorspann="Du hast gebucht und es dir anders überlegt? Hier widerrufst du deinen Vertrag."
+  inhalt={inhalt}
+>
+  <h2 id="widerrufen">Vertrag widerrufen</h2>
+  {Formular ? <Formular /> : <p>Schick deinen Widerruf per E-Mail an <a href={`mailto:${email}`}>{email}</a>. Nenne darin deinen Namen und den Kurs oder Termin.</p>}
+
+  <h2 id="kurz">Kurz erklärt</h2>
+  <ul>
+    <li>Du hast 14&nbsp;Tage Zeit, gerechnet ab dem Tag, an dem ich deine Buchung bestätigt habe. Einen Grund musst du nicht nennen.</li>
+    <li>Soll der Unterricht schon in diesen 14&nbsp;Tagen beginnen, musst du das vorher ausdrücklich verlangen. Widerrufst du danach, zahlst du nur den Anteil, der schon stattgefunden hat.</li>
+  </ul>
+  <p>Rechtlich maßgeblich ist die <a href="#belehrung">Widerrufsbelehrung</a> weiter unten.</p>
+
+  <h2 id="belehrung">Widerrufsbelehrung</h2>
+  <p class="klein">Amtliches Muster nach Anlage 1 zu Artikel 246a §&nbsp;1 Absatz 2 Satz 2 EGBGB, deshalb mit „Sie“.</p>
+  <Kasten>
+    <h3>Widerrufsrecht</h3>
+    <p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.</p>
+    <p>Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.</p>
+    <p>Um Ihr Widerrufsrecht auszuüben, müssen Sie uns ({anschrift}, E-Mail: <a href={`mailto:${email}`}>{email}</a>) mittels einer eindeutigen Erklärung (z.&nbsp;B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.</p>
+    <p>Sie können Ihr Widerrufsrecht auch online unter <a href="#widerrufen">{adresse}</a> ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z.&nbsp;B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.</p>
+    <p>Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.</p>
+    <h3>Folgen des Widerrufs</h3>
+    <p>Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.</p>
+    <p>Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen soll, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.</p>
+  </Kasten>
+
+  <h2 id="muster">Muster-Widerrufsformular</h2>
+  <p class="klein">Amtliches Muster nach Anlage 2 zu Artikel 246a EGBGB. Du kannst den Text in eine E-Mail kopieren oder ausdrucken.</p>
+  <Kasten>
+    <p>(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)</p>
+    <ul>
+      <li>An {anschrift}, {email}:</li>
+      <li>Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)</li>
+      <li>Bestellt am (*)/erhalten am (*)</li>
+      <li>Name des/der Verbraucher(s)</li>
+      <li>Anschrift des/der Verbraucher(s)</li>
+      <li>Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)</li>
+      <li>Datum</li>
+    </ul>
+    <p>(*) Unzutreffendes streichen.</p>
+  </Kasten>
+</Rechtsseite>

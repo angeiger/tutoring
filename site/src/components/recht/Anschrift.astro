@@ -1,0 +1,15 @@
+---
+import { angaben } from '../../lib/daten';
+---
+<address>
+  {angaben.anschrift.map((zeile) => <span>{zeile}</span>)}
+</address>
+
+<style>
+  address {
+    font-style: normal;
+  }
+  span {
+    display: block;
+  }
+</style>

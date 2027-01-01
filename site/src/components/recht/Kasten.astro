@@ -1,0 +1,23 @@
+---
+/** Framed block: official model texts and the highlighted right to object. */
+interface Props { betont?: boolean }
+const { betont = false } = Astro.props;
+---
+<div class:list={['kasten', { 'kasten--betont': betont }]}><slot /></div>
+
+<style>
+  .kasten {
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid var(--linie);
+    border-radius: 0.4rem;
+  }
+  .kasten--betont {
+    border: 2px solid var(--akzent);
+  }
+  .kasten > :global(* + *) {
+    margin-top: 1em;
+  }
+  .kasten > :global(* + :is(h3, h4)) {
+    margin-top: 1.5em;
+  }
+</style>

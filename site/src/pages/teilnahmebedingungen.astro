@@ -1,0 +1,136 @@
+---
+import Rechtsseite from '../components/recht/Rechtsseite.astro';
+import { angaben, angebot, euro, kurse } from '../lib/daten';
+
+const { email } = angaben.kontakt;
+const { absage, zahlung } = angaben;
+const stunde = angebot('einzelstunde').dauer;
+const kurs = [angebot('crashkurs'), angebot('osterkurs')];
+const zeilen = [
+  ...kurse.staffel.map((s) => ({ name: s.name, dauer: stunde, personen: s.personen, preis: euro(s.preis), einheit: 'pro Person' })),
+  { name: kurse.wochengruppe.name, dauer: angebot('wochengruppe').dauer, personen: kurse.wochengruppe.personen, preis: euro(kurse.wochengruppe.preis), einheit: 'pro Person und Termin' },
+  ...kurs.map((k) => ({ name: k.name, dauer: k.dauer, personen: k.personen.replace(' Personen', ''), preis: euro(k.preis), einheit: k.einheit })),
+];
+const ab = kurse.staffel.find((s) => s.ab)?.ab;
+const inhalt = [
+  { id: 'vertrag', text: 'Wie der Vertrag zustande kommt' },
+  { id: 'preise', text: 'Preise' },
+  { id: 'zahlung', text: 'Bezahlen' },
+  { id: 'absage', text: 'Wenn du absagst' },
+  { id: 'mindestgroesse', text: 'Mindestgröße' },
+  { id: 'ausfall', text: 'Wenn ich absagen muss' },
+  { id: 'online', text: 'Online-Unterricht' },
+  { id: 'material', text: 'Kursmaterial' },
+  { id: 'minderjaehrige', text: 'Unter 18' },
+  { id: 'widerrufsrecht', text: 'Widerrufsrecht' },
+  { id: 'streit', text: 'Wenn es Streit gibt' },
+];
+---
+<Rechtsseite
+  titel="Teilnahmebedingungen – Einfach Chemie"
+  beschreibung="Buchung, Preise, Bezahlung und Absage: die Teilnahmebedingungen für Einzelstunden, Gruppen und Kurse bei Einfach Chemie."
+  pfad="/teilnahmebedingungen/"
+  ueberschrift="Teilnahmebedingungen"
+  vorspann="Die Regeln für Einzelstunden, Gruppen und Kurse bei Einfach Chemie."
+  inhalt={inhalt}
+>
+  <h2 id="vertrag">Wie der Vertrag zustande kommt</h2>
+  <p>Dein Vertragspartner bin ich, Andreas Geiger (Einfach Chemie). Meine Anschrift steht im <a href="/impressum/">Impressum</a>.</p>
+  <ol>
+    <li>Du fragst an, über das Formular oder per E-Mail. Die Anfrage ist unverbindlich und kostet nichts.</li>
+    <li>Ich schicke dir per E-Mail einen Vorschlag mit Termin, Ort, Preis und Zahlungsinfos.</li>
+    <li>Du sagst zu und ich bestätige dir die Buchung per E-Mail. Mit dieser Bestätigung kommt der Vertrag zustande.</li>
+  </ol>
+  <p>Die kostenlose Probestunde verpflichtet dich zu nichts.</p>
+
+  <h2 id="preise">Preise</h2>
+  <div class="tabelle" role="region" aria-labelledby="preise" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Format</th><th scope="col">Personen</th><th scope="col">Preis</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">{kurse.probestunde.name}<small>{kurse.probestunde.minuten}&nbsp;Min., {kurse.probestunde.ort}</small></th><td>{kurse.probestunde.gruppe}</td><td class="zahl">{euro(kurse.probestunde.preis)}</td></tr>
+        {zeilen.map((z) => <tr><th scope="row">{z.name}<small>{z.dauer}</small></th><td class="zahl">{z.personen}</td><td class="zahl">{z.preis}<small>{z.einheit}</small></td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>Alle Preise sind Endpreise. Kleinunternehmer gemäß §&nbsp;19 UStG, daher keine Umsatzsteuer.</p>
+  <p>Für dich gilt der Preis aus deiner Buchungsbestätigung. Spätere Preisänderungen betreffen sie nicht.</p>
+  <p>Hausbesuche gibt es bei Einzelstunden: {angaben.hausbesuch}. Die Fahrtkosten nenne ich dir, bevor du zusagst.</p>
+
+  <h2 id="zahlung">Bezahlen</h2>
+  <p>Du bezahlst per Überweisung auf Rechnung oder mit PayPal, bei Stunden vor Ort auch bar.</p>
+  <ul>
+    <li><strong>Einzel- und Gruppenstunden:</strong> {zahlung.einzeln}.</li>
+    <li><strong>{kurs.map((k) => k.name).join(' und ')}:</strong> {zahlung.kurs}.</li>
+  </ul>
+
+  <h2 id="absage">Wenn du absagst</h2>
+  <p>Eine kurze E-Mail an <a href={`mailto:${email}`}>{email}</a> genügt.</p>
+  <h3>Einzel- und Gruppenstunden</h3>
+  <p>Bis {absage.einzeln_stunden}&nbsp;Stunden vor dem Termin sagst du kostenlos ab. Für spätere Absagen gilt die gesetzliche Regelung (§&nbsp;615 BGB): Ich kann den vereinbarten Preis verlangen, muss mir aber anrechnen lassen, was ich durch den Ausfall spare oder in der Zeit anderweitig verdiene.</p>
+  <h3>{kurs.map((k) => k.name).join(' und ')}</h3>
+  <p>Bis {absage.kurs_tage}&nbsp;Tage vor Beginn sagst du kostenlos ab. Was du schon bezahlt hast, bekommst du vollständig zurück. Danach gilt der volle Preis, außer</p>
+  <ul>
+    <li>der Platz wird neu besetzt oder</li>
+    <li>eine Ersatzperson nimmt für dich teil.</li>
+  </ul>
+  <p>Der Nachweis eines geringeren Schadens bleibt möglich.</p>
+  <p>Dein gesetzliches <a href="/widerruf/">Widerrufsrecht</a> bleibt von diesen Regeln unberührt.</p>
+
+  <h2 id="mindestgroesse">Mindestgröße</h2>
+  <p>Gruppen und Kurse finden ab dieser Zahl von Teilnehmenden statt:</p>
+  <ul>
+    {ab && <li>Kleingruppe: {ab}&nbsp;Personen</li>}
+    <li>{kurse.wochengruppe.name}: {kurse.wochengruppe.mindestens}&nbsp;Personen</li>
+    <li>{kurse.osterkurs.name}: {kurse.osterkurs.mindestens}&nbsp;Personen</li>
+    <li>{kurse.crashkurs.name}: {kurse.crashkurs.mindestens}&nbsp;Personen</li>
+  </ul>
+  <p>Kommt ein Kurs nicht zustande, sage ich dir Bescheid und du bekommst dein volles Geld zurück.</p>
+
+  <h2 id="ausfall">Wenn ich absagen muss</h2>
+  <p>Falle ich aus, zum Beispiel weil ich krank bin, schlage ich dir einen Ersatztermin vor. Passt er dir nicht, bekommst du den Preis für die ausgefallene Zeit vollständig zurück.</p>
+
+  <h2 id="online">Online-Unterricht</h2>
+  <p>Online-Stunden laufen als Videokonferenz. Du bekommst einen Link und brauchst kein Konto.</p>
+  <p>Die Stunden werden nicht aufgezeichnet, weder von mir noch von dir. Eine Ausnahme gibt es nur, wenn alle Anwesenden vorher ausdrücklich zustimmen. Gib den Link bitte nicht weiter.</p>
+
+  <h2 id="material">Kursmaterial</h2>
+  <p>Skripte, Aufgaben und Mitschriften aus dem Unterricht sind für dein eigenes Lernen. Bitte veröffentliche sie nicht und gib sie nicht weiter.</p>
+
+  <h2 id="minderjaehrige">Unter 18</h2>
+  <p>Ist die teilnehmende Person unter 18, schließe ich den Vertrag mit einem Elternteil oder einer anderen sorgeberechtigten Person. Die Anfrage stellt ihr am besten gemeinsam.</p>
+
+  <h2 id="widerrufsrecht">Widerrufsrecht</h2>
+  <p>Wer als Verbraucher online oder per E-Mail bucht, kann den Vertrag 14&nbsp;Tage lang ohne Angabe von Gründen widerrufen. Die vollständige Belehrung, das Muster-Formular und die Möglichkeit, direkt online zu widerrufen, stehen auf der Seite <a href="/widerruf/">Widerruf</a>.</p>
+
+  <h2 id="streit">Wenn es Streit gibt</h2>
+  <p>Schreib mir bitte zuerst, meistens lässt es sich klären. An Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle nehme ich nicht teil und bin dazu auch nicht verpflichtet.</p>
+</Rechtsseite>
+
+<style>
+  .tabelle {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  th,
+  td {
+    padding: 0.7rem 0.75rem 0.7rem 0;
+    border-bottom: 1px solid var(--linie);
+    text-align: left;
+    vertical-align: top;
+  }
+  tbody th {
+    font-weight: 650;
+  }
+  small {
+    display: block;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+</style>
