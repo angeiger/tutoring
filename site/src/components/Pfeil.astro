@@ -1,0 +1,14 @@
+---
+/** Inline reaction arrow. The fonts have no ⇌, so arrows are small SVGs with a text alternative. */
+interface Props {
+  art?: 'reaktion' | 'gleichgewicht' | 'mesomerie';
+  text?: string;
+}
+const { art = 'reaktion', text } = Astro.props;
+const standard = { reaktion: 'reagiert zu', gleichgewicht: 'steht im Gleichgewicht mit', mesomerie: 'ist mesomer zu' };
+---
+<svg class="pfeil" viewBox="0 0 40 16" role="img" aria-label={text ?? standard[art]} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  {art === 'reaktion' && <path d="M2 8h35M31 3.5 37.5 8 31 12.5"></path>}
+  {art === 'gleichgewicht' && <path d="M2 5.5h36L31.5 1M38 10.5H2L8.5 15"></path>}
+  {art === 'mesomerie' && <path d="M3 8h34M9 3.5 2.5 8 9 12.5M31 3.5 37.5 8 31 12.5"></path>}
+</svg>

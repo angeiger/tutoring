@@ -1,0 +1,87 @@
+# Einzige Quelle für Preise und Formate. Alles andere (Seiten, Werbezeile, JSON-LD) liest von hier.
+# Preise sind Endpreise pro Person in Euro.
+
+probestunde:
+  name: Kostenlose Probestunde
+  minuten: 90
+  ort: online
+  gruppe: offen für alle
+  preis: 0
+
+# Staffel: „Je mehr ihr seid, desto günstiger für jeden.“ (60 Minuten)
+staffel:
+  - id: einzelstunde
+    name: Einzelstunde
+    personen: "1"
+    preis: 30
+  - id: zu-zweit
+    name: Zu zweit
+    personen: "2"
+    preis: 25
+  - id: kleingruppe
+    name: Kleingruppe
+    personen: "3–8"
+    ab: 3
+    preis: 20
+
+wochengruppe:
+  name: Wochengruppe
+  minuten: 90
+  personen: "3–8"
+  mindestens: 3
+  preis: 30
+  einheit: pro Termin
+
+crashkurs:
+  name: Klausur-Crashkurs
+  dauer: 2 Tage × 5 Std.
+  stunden: 10
+  personen: "6–10"
+  mindestens: 6
+  preis: 100
+
+osterkurs:
+  name: Abitur-Osterkurs
+  dauer: 4 Tage × 3 Std.
+  stunden: 12
+  personen: "4–8"
+  mindestens: 4
+  preis: 160
+  # Genaue Tage stehen noch nicht fest. Sobald sie feststehen, hier eintragen, z. B. "30.03. bis 02.04.2027".
+  termin: ""
+  zeitraum: in den hessischen Osterferien, 22.03. bis 02.04.2027
+
+# Reihenfolge = Reihenfolge auf der Startseite
+gruppen:
+  - id: abitur
+    rolle: oberstufe
+    name: Oberstufe und Chemie-Abitur
+    kurz: Grund- und Leistungskurs, Hessen
+    pfad: /chemie-abitur-hessen/
+    linktext: Zur Abiturvorbereitung in Hessen
+    satz: Gleichgewichte, Redox, Naturstoffe. Wir üben, bis du weißt, was eine Aufgabe von dir will.
+    angebote: [osterkurs, wochengruppe, einzelstunde]
+  - id: pharmazie
+    rolle: pharmazie
+    name: Pharmazie
+    kurz: Chemie im Grundstudium
+    pfad: /chemie-nachhilfe-pharmazie/
+    linktext: Zur Chemie-Nachhilfe für Pharmazie
+    satz: Viel Chemie in kurzer Zeit. Wir sortieren den Stoff und rechnen, bis es sitzt.
+    angebote: [wochengruppe, crashkurs, einzelstunde]
+  - id: medizin
+    rolle: medizin
+    name: Medizin
+    kurz: Vorklinik
+    pfad: /chemie-nachhilfe-medizin/
+    linktext: Zum Chemie-Crashkurs für die Vorklinik
+    satz: Chemie ist nicht dein Hauptfach, die Klausur musst du trotzdem bestehen.
+    angebote: [crashkurs, einzelstunde]
+  - id: biologie
+    rolle: biologie
+    name: Biologie
+    kurz: Organische Chemie
+    pfad: /chemie-nachhilfe-biologie/
+    linktext: Zum Crashkurs Organische Chemie für Biologie
+    satz: Mechanismen verstehen statt auswendig lernen. Dann wird Biochemie leichter.
+    angebote: [crashkurs, einzelstunde]

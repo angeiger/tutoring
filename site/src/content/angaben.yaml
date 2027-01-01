@@ -1,0 +1,35 @@
+# Angaben, die Andreas noch ändern kann. Jede steht genau hier und nirgends sonst.
+
+kontakt:
+  email: kontakt@einfachchemie.de
+
+# Nur für Impressum und Datenschutzerklärung. Nicht als Unterrichtsort und nicht in JSON-LD verwenden.
+anschrift:
+  - Andreas Geiger
+  - c/o Impressumservice Dein-Impressum
+  - Stettiner Str. 41
+  - 35410 Hungen
+
+hausbesuch: im Raum Frankfurt, Fahrtkosten nach Absprache
+termine_offen: Termine folgen – jetzt unverbindlich anfragen
+abitur_chemie: Mittwoch, 21.04.2027
+
+zahlung:
+  einzeln: nach dem Termin, zahlbar innerhalb von 7 Tagen
+  kurs: vorab, bis 7 Tage vor Beginn
+absage:
+  einzeln_stunden: 24
+  kurs_tage: 7
+
+# Sperre vor dem Livegang: scripts/build --live bricht ab, solange hier etwas auf false steht.
+# Nur Andreas setzt diese Punkte auf true.
+freigaben:
+  rechtstexte_geprueft:
+    erledigt: false
+    was: Rechtstexte geprüft (Impressum, Datenschutz, Teilnahmebedingungen, Widerruf)
+  zahlung_absage_mindestgroesse:
+    erledigt: false
+    was: Zahlung, Absage und Mindestgröße wie in Kapitel 2 des Protokolls bestätigt
+  kmeet_getestet:
+    erledigt: false
+    was: kMeet mit einem echten Termin getestet und bestätigt

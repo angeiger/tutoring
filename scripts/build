@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Builds the site.
+#   scripts/build                 build into frontend/ (the deployed document root) and check the result
+#   scripts/build --probe NAME    trial build into .build/NAME, frontend/ stays untouched
+#   scripts/build --aktuell       fail if frontend/ does not match the source
+#   scripts/build --live          like the first form, but refuse while a release blocker is open
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+# shellcheck source=scripts/env.sh
+. scripts/env.sh
+mkdir -p .build
+
+modus=${1:-}
+ziel=.build/neu
+case "$modus" in
+  '' | --live) ;;
+  --probe) ziel=".build/${2:?name missing}" ;;
+  --aktuell) ziel=.build/aktuell ;;
+  *) echo "Unknown option: $modus" >&2; exit 2 ;;
+esac
+
+[ "$modus" != --live ] || node scripts/livesperre.mjs
+
+# Astro shares a working directory between builds, so only one may run at a time.
+exec 9> .build/lock
+flock 9
+(cd site && ASTRO_TELEMETRY_DISABLED=1 npx astro build --outDir "$root/$ziel" --silent)
+flock -u 9
+
+if grep -rnI 'TODO(' "$ziel"; then
+  echo "TODO markers must not reach the built site." >&2
+  exit 1
+fi
+if grep -rnE '<style|[[:space:]]style="|<script(>| [^>]*>)[^<]' --include='*.html' "$ziel" | grep -v 'application/ld+json'; then
+  echo "Inline styles or scripts would violate the CSP." >&2
+  exit 1
+fi
+# Only a build that passed every check replaces the deployed folder.
+if [ "$ziel" = .build/neu ]; then
+  mkdir -p frontend
+  find frontend -mindepth 1 -delete
+  cp -a "$ziel/." frontend/
+  ziel=frontend
+fi
+if [ "$modus" = --aktuell ]; then
+  diff -rq "$ziel" frontend || { echo "frontend/ is stale: run scripts/build and commit it." >&2; exit 1; }
+fi
+echo "Built $ziel ($(find "$ziel" -name '*.html' | wc -l) pages, $(du -sh "$ziel" | cut -f1))"

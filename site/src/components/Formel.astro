@@ -1,0 +1,20 @@
+---
+/**
+ * Chemical formula with real <sub>/<sup>, e.g. <Formel f="CH3COO^-" /> or <Formel f="H3O^+" />.
+ * Digits after a letter or bracket become subscripts, "^..." becomes a superscript, "_{..}" a subscript.
+ * "-" inside a superscript is set as a minus sign.
+ */
+interface Props { f: string }
+const teile = [...Astro.props.f.matchAll(/\^\{([^}]+)\}|\^([0-9]*[+-])|_\{([^}]+)\}|(?<=[A-Za-z)\]])([0-9]+)|([^^_0-9]+|[0-9]+|[\^_])/g)];
+---
+<span class="formel">{teile.map(([, hochKlammer, hoch, tiefKlammer, tief, text]) => {
+  const h = hochKlammer ?? hoch;
+  const t = tiefKlammer ?? tief;
+  return h ? <sup>{h.replace('-', '−')}</sup> : t ? <sub>{t}</sub> : <Fragment>{text}</Fragment>;
+})}</span>
+
+<style>
+  .formel {
+    white-space: nowrap;
+  }
+</style>

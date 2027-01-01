@@ -1,0 +1,64 @@
+---
+import '../styles/basis.css';
+import '../styles/bausteine.css';
+import Kopf from '../components/Kopf.astro';
+import Fuss from '../components/Fuss.astro';
+import schriftTitel from '../assets/fonts/bricolage-grotesque-latin-wght-normal.woff2?url';
+import schriftText from '../assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
+
+interface Props {
+  /** Full <title>, used as is. */
+  titel: string;
+  /** Meta description, at most 155 characters. */
+  beschreibung: string;
+  /** Path with leading and trailing slash, e.g. "/impressum/". */
+  pfad: string;
+  noindex?: boolean;
+  /** JSON-LD nodes; rendered as one @graph. */
+  jsonld?: Record<string, unknown>[];
+}
+
+const { titel, beschreibung, pfad, noindex = false, jsonld = [] } = Astro.props;
+if (beschreibung.length > 155) throw new Error(`${pfad}: description has ${beschreibung.length} characters, limit is 155`);
+const url = new URL(pfad, Astro.site).href;
+const bild = new URL('/og-image.png', Astro.site).href;
+const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonld }).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titel}</title>
+    <meta name="description" content={beschreibung} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <link rel="preload" href={schriftTitel} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={schriftText} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0b1716" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="Einfach Chemie" />
+    <meta property="og:title" content={titel} />
+    <meta property="og:description" content={beschreibung} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={bild} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Einfach Chemie: Wir nehmen Chemie auseinander, bis sie einfach ist." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+    {jsonld.length > 0 && <script is:inline type="application/ld+json" set:html={graph} />}
+  </head>
+  <body>
+    <a class="sprunglink" href="#inhalt">Zum Inhalt springen</a>
+    <Kopf pfad={pfad} />
+    <main id="inhalt" tabindex="-1">
+      <slot />
+    </main>
+    <Fuss />
+  </body>
+</html>
