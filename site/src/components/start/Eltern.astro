@@ -1,7 +1,6 @@
 ---
 /** Exactly five sentences: who, where, cost, contract under 18, contact. No form of address. */
 import { angaben, euro, kurse } from '../../lib/daten';
-const NBSP = '\u00a0';
 const [einzeln, , gruppe] = kurse.staffel;
 if (!einzeln || !gruppe) throw new Error('kurse.yaml: staffel needs three levels');
 ---

@@ -7,3 +7,4 @@ backend/dev-mail.log
 __pycache__/
 *.blend1
 .DS_Store
+site/src/pages/probe-*.astro
