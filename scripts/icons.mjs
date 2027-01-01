@@ -22,7 +22,7 @@ body{width:1200px;height:630px;background:#0b1716 url(${uri(bild, 'image/png')})
 body::before{content:'';position:absolute;inset:0 40% 0 0;background:linear-gradient(90deg,#0b1716 45%,transparent)}
 body>*{position:relative}
 .m{display:flex;gap:18px;align-items:center;font:700 34px B;letter-spacing:-.015em}.m svg{width:54px}
-h1{margin-top:auto;font:650 82px/.98 B;letter-spacing:-.032em}h1 span{display:block;letter-spacing:.055em}
+h1{margin-top:auto;font:650 62px/1 B;letter-spacing:-.032em}h1 span{display:block;letter-spacing:.055em}
 p{margin-top:28px;font:500 29px/1.35 A;color:#a9bdb9}</style>
 <div class="m">${logo('#2dd4bf', 7)}Einfach Chemie</div>
 <h1>Wir nehmen Chemie<span>auseinander,</span>bis sie einfach ist.</h1>
