@@ -1,0 +1,1 @@
+var e=document.querySelector(`[data-ablauf]`);if(e&&!CSS.supports(`animation-timeline: view()`)){e.classList.add(`wartet`);let t=new IntersectionObserver(n=>{n.some(e=>e.isIntersecting)&&(e.classList.replace(`wartet`,`laeuft`),t.disconnect())},{rootMargin:`0px 0px -35% 0px`});t.observe(e)}
