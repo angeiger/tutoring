@@ -67,7 +67,7 @@ function mutate(dir, { css = false } = {}) {
   // abitur: price, forbidden type, kMeet, modell
   edit('/chemie-abitur-hessen/', (x) => x.replace(/"price":(\d+)/, '"price":99'));
   head('/chemie-abitur-hessen/', '<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gate"}</script>');
-  body('/chemie-abitur-hessen/', '<p>Läuft über kMeet.</p><img src="/favicon.svg" alt="" width="1" height="1">');
+  body('/chemie-abitur-hessen/', '<div hidden><p>Versteckter Satz im Gatetest</p></div><p>Läuft über kMeet.</p><img src="/favicon.svg" alt="" width="1" height="1">');
   // home again: Hungen, links
   body('/', '<p>Ich wohne in Hungen.</p><a href="/gibt-es-nicht/">kaputt</a><a href="/#gate-anker">Anker</a><h1>Zweite Überschrift</h1>');
   // other pages
@@ -121,6 +121,7 @@ const EXPECT = [
   ['axe', '/ [desktop]', /Zoom 200 % \(640 px breit\): waagerechter Überlauf/],
   // 8 no JS
   ['nojs', '/chemie-nachhilfe-biologie/ [mobil, ohne JS]', /Text nicht sichtbar .*opacity/],
+  ['nojs', '/chemie-abitur-hessen/ [mobil, ohne JS]', /Text nicht sichtbar .*Versteckter Satz im Gatetest/],
   ['nojs', '/chemie-nachhilfe-biologie/ [mobil]', /Text nur mit JavaScript .*nurmitjavascript/],
   ['nojs', '/chemie-nachhilfe-biologie/ [mobil, ohne JS]', /Formularfeld nicht sichtbar/],
   // 9 JSON-LD
