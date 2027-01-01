@@ -1,0 +1,46 @@
+---
+/** Exactly five sentences: who, where, cost, contract under 18, contact. No form of address. */
+import { angaben, euro, kurse } from '../../lib/daten';
+const NBSP = '\u00a0';
+const [einzeln, , gruppe] = kurse.staffel;
+if (!einzeln || !gruppe) throw new Error('kurse.yaml: staffel needs three levels');
+---
+<section class="papier abschnitt" id="eltern" data-grund="papier">
+  <div class="breite eltern">
+    <h2>Für Eltern</h2>
+    <div class="saetze">
+      <p><strong>Andreas Geiger ist Chemiker</strong> mit Masterabschluss und hat selbst in Hessen Abitur gemacht.</p>
+      <p>Unterrichtet wird <strong>online oder in Frankfurt</strong>, Einzelstunden sind auch als Hausbesuch möglich.</p>
+      <p>Eine <strong>Einzelstunde kostet {euro(einzeln.preis)}</strong>, in der Kleingruppe sind es {euro(gruppe.preis)} pro Person und Stunde, und die Probestunde ist kostenlos.</p>
+      <p>Bei <strong>Lernenden unter 18</strong> schließen die Eltern den Vertrag.</p>
+      <p>Fragen beantwortet Andreas Geiger persönlich unter <a href={`mailto:${angaben.kontakt.email}`}>{angaben.kontakt.email}</a>.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .eltern {
+    display: grid;
+    gap: 2rem;
+  }
+  .saetze {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 46rem;
+    font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.7rem);
+    line-height: 1.4;
+  }
+  .saetze strong {
+    font-weight: 700;
+  }
+  .saetze a {
+    display: inline-block;
+    padding-block: 0.55rem;
+    margin-block: -0.55rem;
+  }
+  @media (min-width: 62rem) {
+    .eltern {
+      grid-template-columns: 1fr 2fr;
+    }
+  }
+</style>

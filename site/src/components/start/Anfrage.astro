@@ -1,0 +1,52 @@
+---
+/** Frame for the enquiry form. The form itself comes in through the default slot. */
+import { Picture } from 'astro:assets';
+import portraet from '../../assets/andreas-geiger-portraet.jpg';
+---
+<section class="papier abschnitt" id="anfrage" data-grund="papier">
+  <div class="breite anfrage">
+    <div class="anfrage__text">
+      <h2>Wobei hängst du?</h2>
+      <p class="vorspann">Schreib mir kurz, worum es geht. Die Probestunde kostet nichts, und die Anfrage verpflichtet dich zu nichts.</p>
+      <div class="anfrage__foto">
+        <Picture src={portraet} formats={['avif', 'webp']} widths={[176, 352]} sizes="(min-width: 62rem) 176px, 112px" alt="Andreas Geiger, Chemiker und Nachhilfelehrer" loading="lazy" decoding="async" />
+        <p class="klein">Deine Anfrage lese ich selbst.<br />Andreas Geiger</p>
+      </div>
+    </div>
+    <div class="anfrage__formular">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .anfrage {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .anfrage__text .vorspann {
+    margin-top: 1.25rem;
+  }
+  .anfrage__foto {
+    display: flex;
+    align-items: end;
+    gap: 1rem;
+    margin-top: 1.75rem;
+  }
+  .anfrage__foto :global(picture) {
+    flex: none;
+    width: 7rem;
+  }
+  .anfrage__foto :global(img) {
+    width: 100%;
+  }
+  @media (min-width: 62rem) {
+    .anfrage {
+      grid-template-columns: 1fr 1.35fr;
+      gap: clamp(3rem, 7vw, 6.5rem);
+    }
+    .anfrage__foto :global(picture) {
+      width: 11rem;
+    }
+  }
+</style>

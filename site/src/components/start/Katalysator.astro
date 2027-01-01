@@ -1,0 +1,305 @@
+---
+/**
+ * Energy diagram with and without a catalyst. Both curves share their first and last point, because a
+ * catalyst changes the path, never the energies of start and product. Two drawings (wide and narrow)
+ * keep the lettering readable on phones.
+ */
+type Punkt = readonly [x: number, y: number];
+
+/** Smooth line through alternating minima and maxima: horizontal tangents, no overshoot. */
+const kurve = (p: readonly Punkt[], fuss: number, kuppe: number): string =>
+  p.reduce((d, [x, y], i) => {
+    const vor = p[i - 1];
+    if (!vor) return `M${x} ${y}`;
+    if (vor[1] === y) return `${d}H${x}`;
+    // `fuss` shapes the curve where it leaves or meets a plateau, `kuppe` at the neighbouring maximum.
+    const [a, b] = i === 2 ? [fuss, kuppe] : i === p.length - 2 ? [kuppe, fuss] : [0.48, 0.48];
+    const dx = x - vor[0];
+    return `${d}C${vor[0] + dx * a} ${vor[1]} ${x - dx * b} ${y} ${x} ${y}`;
+  }, '');
+
+/** Dimension arrow with heads at both ends. */
+const mass = (x: number, unten: number, oben: number, k: number): string =>
+  `M${x} ${unten}V${oben}M${x - k} ${oben + k * 1.5} ${x} ${oben} ${x + k} ${oben + k * 1.5}M${x - k} ${unten - k * 1.5} ${x} ${unten} ${x + k} ${unten - k * 1.5}`;
+
+const masse = [
+  {
+    art: 'breit', w: 1200, h: 590, links: 7, unten: 545, k: 6,
+    start: 375, ziel: 455, ab: 230, an: 920, ende: 1180,
+    gipfel: [575, 70], ueber: [[450, 272], [575, 318], [700, 288]], mass1: 120,
+    text: {
+      ea1: { x: 140, y: 205, zeilen: ['Aktivierungsenergie', 'ohne Hilfe'] }, ea2: { x: 450, y: 408, zeilen: ['Aktivierungsenergie', 'mit Nachhilfe'] },
+      ohne: [690, 105], mit: [590, 356], energie: [27, 24], verlauf: [1180, 578], zeile: 24, tiefer: 42,
+    },
+  },
+  {
+    art: 'schmal', w: 340, h: 452, links: 8, unten: 412, k: 4,
+    start: 294, ziel: 350, ab: 68, an: 274, ende: 336,
+    gipfel: [172, 78], ueber: [[128, 216], [172, 250], [212, 228]], mass1: 30,
+    text: {
+      ea1: { x: 24, y: 50, zeilen: ['Aktivierungsenergie', 'ohne Hilfe'] }, ea2: { x: 138, y: 343, zeilen: ['Aktivierungsenergie', 'mit Nachhilfe'] },
+      ohne: [212, 92], mit: [180, 278], energie: [20, 16], verlauf: [336, 438], zeile: 17, tiefer: 24,
+    },
+  },
+] as const;
+
+const bilder = masse.map((m) => {
+  const anfang: Punkt[] = [[m.links, m.start], [m.ab, m.start]];
+  const schluss: Punkt[] = [[m.an, m.ziel], [m.ende, m.ziel]];
+  // With these shape values the catalysed curve stays below the other one all the way between the plateaus.
+  const ohne = kurve([...anfang, m.gipfel, ...schluss], 0.25, 0.5);
+  const mit = kurve([...anfang, ...m.ueber, ...schluss], 0.5, 0.4);
+  const hoechster = m.ueber[0];
+  return {
+    ...m, ohne, mit,
+    flaeche: (d: string) => `${d}V${m.unten}H${m.links}Z`,
+    mass1d: mass(m.mass1, m.start, m.gipfel[1], m.k),
+    mass2d: mass(hoechster[0], m.start, hoechster[1] + m.k * 0.6, m.k),
+    hilfslinie: `M${m.mass1 - m.k * 2} ${m.gipfel[1]}H${m.gipfel[0]}`,
+    nulllinie: `M${m.ab} ${m.start}H${m.ueber[2][0]}`,
+    achsen: `M${m.links} ${m.unten}V6M${m.links - m.k} ${6 + m.k * 1.5} ${m.links} 6 ${m.links + m.k} ${6 + m.k * 1.5}M${m.links} ${m.unten}H${m.w - 4}M${m.w - 4 - m.k * 1.5} ${m.unten - m.k} ${m.w - 4} ${m.unten} ${m.w - 4 - m.k * 1.5} ${m.unten + m.k}`,
+  };
+});
+const beschreibung =
+  'Energiediagramm: Zwei Kurven führen von „Keine Ahnung“ zu „Verstanden“. Beide beginnen auf derselben Höhe und enden auf derselben, tieferen Höhe. Ohne Hilfe liegt dazwischen ein hoher Berg. Mit Nachhilfe ist er deutlich niedriger und hat eine flache Zwischenstufe.';
+---
+<section class="papier abschnitt" id="warum" data-grund="papier">
+  <div class="breite">
+    <div class="text">
+      <h2>Nachhilfe ist ein Katalysator.</h2>
+      <div class="text__rest">
+        <p class="vorspann">Sie ändert nichts am Stoff. Sie senkt die Aktivierungsenergie.</p>
+        <p>Du schickst mir vorher die Aufgabe, an der du hängst. Wir zerlegen sie in Schritte, die du einzeln schaffst.</p>
+      </div>
+    </div>
+    <div class="kurven" role="img" aria-label={beschreibung} data-kurven>
+      {bilder.map((b) => (
+        <svg class={`bild bild--${b.art}`} viewBox={`0 0 ${b.w} ${b.h}`} aria-hidden="true" focusable="false">
+          <path class="flaeche flaeche--ohne" d={b.flaeche(b.ohne)} />
+          <path class="flaeche flaeche--mit" d={b.flaeche(b.mit)} />
+          <path class="achsen" d={b.achsen} />
+          <path class="hilfslinie teil-1" d={b.hilfslinie} />
+          <path class="hilfslinie" d={b.nulllinie} />
+          <path class="kurve kurve--ohne" pathLength="1" d={b.ohne} />
+          <path class="kurve kurve--mit" pathLength="1" d={b.mit} />
+          <path class="mass teil-1" d={b.mass1d} />
+          <path class="mass mass--mit teil-2" d={b.mass2d} />
+          <text class="achsentext" x={b.text.energie[0]} y={b.text.energie[1]}>Energie</text>
+          <text class="achsentext" x={b.text.verlauf[0]} y={b.text.verlauf[1]} text-anchor="end">Reaktionsverlauf</text>
+          <text class="ort" x={b.links + b.k * 2} y={b.start + b.text.tiefer}>Keine Ahnung</text>
+          <text class="ort" x={b.ende} y={b.ziel + b.text.tiefer} text-anchor="end">Verstanden</text>
+          <text class="name teil-1" x={b.text.ohne[0]} y={b.text.ohne[1]}>Ohne Hilfe</text>
+          <text class="name name--mit teil-2" x={b.text.mit[0]} y={b.text.mit[1]} text-anchor="middle">Mit Nachhilfe</text>
+          <text class="masstext teil-1" x={b.text.ea1.x} y={b.text.ea1.y}>
+            {b.text.ea1.zeilen.map((z, i) => <tspan x={b.text.ea1.x} dy={i * b.text.zeile}>{z}</tspan>)}
+          </text>
+          <text class="masstext masstext--mit teil-2" x={b.text.ea2.x} y={b.text.ea2.y} text-anchor="middle">
+            {b.text.ea2.zeilen.map((z, i) => <tspan x={b.text.ea2.x} dy={i * b.text.zeile}>{z}</tspan>)}
+          </text>
+        </svg>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .text {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .text h2 {
+    max-width: 12ch;
+  }
+  .text__rest {
+    max-width: 34rem;
+  }
+  .text__rest p + p {
+    margin-top: 1rem;
+  }
+  .text .vorspann {
+    color: var(--text);
+  }
+  @media (min-width: 62rem) {
+    .text {
+      grid-template-columns: 1.15fr 1fr;
+      align-items: end;
+      gap: 3rem;
+    }
+  }
+  .kurven {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  .bild {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke-linejoin: round;
+    font-family: var(--schrift-text);
+  }
+  .bild--breit {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .bild--breit {
+      display: block;
+    }
+    .bild--schmal {
+      display: none;
+    }
+  }
+  .flaeche--ohne {
+    fill: #ebe7dc;
+  }
+  .flaeche--mit {
+    fill: #d5e0d8;
+  }
+  .achsen {
+    stroke: var(--text-2);
+    stroke-width: 1.5;
+  }
+  .hilfslinie {
+    stroke: var(--text-2);
+    stroke-dasharray: 2 5;
+    stroke-width: 1.25;
+  }
+  .kurve {
+    stroke: var(--text);
+    stroke-width: 3.5;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+  .kurve--mit {
+    stroke: var(--akzent);
+    stroke-width: 6;
+  }
+  .mass {
+    stroke: var(--text);
+    stroke-width: 1.75;
+  }
+  .mass--mit {
+    stroke: var(--akzent);
+  }
+  text {
+    fill: var(--text);
+    stroke: none;
+    font-size: 19px;
+  }
+  .achsentext {
+    fill: var(--text-2);
+    font-size: 18px;
+  }
+  .ort,
+  .name {
+    font-family: var(--schrift-titel);
+    font-size: 27px;
+    font-weight: 650;
+    letter-spacing: -0.012em;
+  }
+  .name--mit,
+  .masstext--mit {
+    fill: var(--petrol-tief);
+  }
+  .bild--schmal {
+    & text {
+      font-size: 15px;
+    }
+    & .ort,
+    & .name {
+      font-size: 16px;
+    }
+    & .name--mit {
+      font-size: 14.5px;
+    }
+    & .kurve {
+      stroke-width: 2.5;
+    }
+    & .kurve--mit {
+      stroke-width: 4;
+    }
+    & .mass {
+      stroke-width: 1.4;
+    }
+  }
+
+  @keyframes zeichnen {
+    from {
+      stroke-dashoffset: 1.002;
+    }
+  }
+  @keyframes auftauchen {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Finished drawing is the default. Motion needs a screen, scripting and no wish for less of it. */
+  @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      /* Longhands on purpose: the minifier folds the timeline into the shorthand, which browsers reject. */
+      .kurven {
+        view-timeline: --kurven block;
+      }
+      .kurve--ohne {
+        animation-name: zeichnen;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --kurven;
+        animation-range: cover 12% cover 32%;
+      }
+      .flaeche--ohne,
+      .teil-1 {
+        animation-name: auftauchen;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --kurven;
+        animation-range: cover 25% cover 32%;
+      }
+      .kurve--mit {
+        animation-name: zeichnen;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --kurven;
+        animation-range: cover 32% cover 50%;
+      }
+      .flaeche--mit,
+      .teil-2 {
+        animation-name: auftauchen;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --kurven;
+        animation-range: cover 44% cover 52%;
+      }
+    }
+    @supports not (animation-timeline: view()) {
+      .kurven:global(.wartet) {
+        & .kurve {
+          stroke-dashoffset: 1.002;
+        }
+        & .flaeche,
+        & .teil-1,
+        & .teil-2 {
+          opacity: 0;
+        }
+      }
+      .kurven:global(.laeuft) {
+        & .kurve--ohne {
+          animation: zeichnen 1.4s var(--sanft) both;
+        }
+        & .flaeche--ohne,
+        & .teil-1 {
+          animation: auftauchen 400ms 1s both;
+        }
+        & .kurve--mit {
+          animation: zeichnen 1.2s 1.5s var(--sanft) both;
+        }
+        & .flaeche--mit,
+        & .teil-2 {
+          animation: auftauchen 400ms 2.4s both;
+        }
+      }
+    }
+  }
+</style>
+<script>
+  import '../../scripts/energiekurve';
+</script>

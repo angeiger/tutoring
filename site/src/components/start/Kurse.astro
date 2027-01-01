@@ -1,0 +1,466 @@
+---
+import { angaben, angebot, euro, kurse, werbezeile } from '../../lib/daten';
+import Kaestchen from './Kaestchen.astro';
+
+const NBSP = '\u00a0';
+const preise = kurse.staffel.map((s) => s.preis);
+const hoechster = Math.max(...preise);
+const stufen = kurse.staffel.map((s, i) => ({
+  ...s,
+  personen: s.personen === '1' ? `1${NBSP}Person` : `${s.personen}${NBSP}Personen`,
+  // Distances in euros: phones stack the levels, wide screens measure from the top level.
+  zurVorigen: i === 0 ? 0 : (preise[i - 1] ?? s.preis) - s.preis,
+  zurHoechsten: hoechster - s.preis,
+  bild: s.ab ? { kaestchen: 4, besetzt: 3, plaetze: 8 } : { kaestchen: 1, besetzt: Number(s.personen) },
+}));
+// The claim may sit in the free corner above the lowest level only while the steps leave room for it.
+const eckeFrei = hoechster - Math.min(...preise) >= 9;
+
+const feste = [angebot('wochengruppe'), angebot('crashkurs'), angebot('osterkurs')];
+const einheitKurz = { wochengruppe: 'pro Termin', crashkurs: 'Festpreis', osterkurs: 'Festpreis', einzelstunde: 'pro Stunde' } as const;
+---
+<section class="papier abschnitt" id="kurse" data-grund="papier">
+  <div class="breite">
+    <div class:list={['buehne', eckeFrei && 'buehne--ecke']}>
+      <div class="auftakt">
+        <h2>Kurse und Preise</h2>
+        <p class="vorspann">Je mehr ihr seid, desto günstiger für jeden.</p>
+      </div>
+      <p class="werbung">
+        <strong>{werbezeile.text}</strong>
+        <span>{werbezeile.zusatz}</span>
+      </p>
+      <div class="diagramm">
+        <p class="achse klein">Preis pro Person und Stunde</p>
+        <ol role="list" class="stufen">
+          {stufen.map((s) => (
+            <li class="stufe">
+              {s.zurVorigen > 0 && <svg class="abstand abstand--schmal" viewBox={`0 0 1 ${s.zurVorigen}`} aria-hidden="true" />}
+              {s.zurHoechsten > 0 && <svg class="abstand abstand--breit" viewBox={`0 0 1 ${s.zurHoechsten}`} aria-hidden="true" />}
+              <div class="stufe__inhalt">
+                <h3>{s.name}</h3>
+                <p class="stufe__wer klein">{s.personen}, 60{NBSP}Min.</p>
+                <div class="stufe__niveau">
+                  <p class="preis">{s.preis}<span class="preis__euro">{NBSP}€</span><span class="nur-vorlesen"> pro Person</span></p>
+                  <Kaestchen {...s.bild} />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p class="schale klein">Ein Pfeil, eine Person. Bei acht ist die Schale voll.</p>
+    </div>
+
+    <div class="feste">
+      <div class="feste__kopf">
+        <h3>Zum Festpreis</h3>
+        <p class="klein">{angaben.termine_offen}</p>
+      </div>
+      <ul role="list">
+        {feste.map((k) => (
+          <li class="fest">
+            <h4>{k.name}</h4>
+            <p class="fest__was">{k.dauer.replace(/ /g, NBSP)}, {k.personen.replace(' ', NBSP)}{k.hinweis && <span>{k.hinweis.replace(/^in /, 'In ').replace(/(\d\d\.\d\d\.) bis /, `$1${NBSP}bis${NBSP}`)}</span>}</p>
+            <p class="fest__preis zahl"><strong>{euro(k.preis)}</strong><span class="klein">{k.einheit}</span></p>
+          </li>
+        ))}
+        <li class="fest">
+          <h4>{kurse.probestunde.name}</h4>
+          <p class="fest__was">{kurse.probestunde.minuten}{NBSP}Min., {kurse.probestunde.ort}, {kurse.probestunde.gruppe}<span><a class="textlink" href="#anfrage">Probestunde anfragen</a></span></p>
+          <p class="fest__preis zahl"><strong>{euro(kurse.probestunde.preis)}</strong></p>
+        </li>
+      </ul>
+    </div>
+
+    <div class="gruppen">
+      <h3>Wofür brauchst du Chemie?</h3>
+      <ul role="list">
+        {kurse.gruppen.map((g) => (
+          <li class="gruppe">
+            <Fragment set:html={`<!-- KURS: ${g.name} -->`} />
+            <div class="gruppe__name">
+              <h4>{g.name}</h4>
+              <p class="klein">{g.kurz}</p>
+            </div>
+            <div class="gruppe__text">
+              <p>{g.satz}</p>
+              <a class="textlink" href={g.pfad}>{g.linktext}</a>
+            </div>
+            <ul role="list" class="gruppe__angebote">
+              {g.angebote.map(angebot).map((a) => (
+                <li><span>{a.name}</span><span class="zahl"><strong>{euro(a.preis)}</strong> <span class="klein">{einheitKurz[a.id]}</span></span></li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="rahmen">
+      <div>
+        <h3>Wo wir uns treffen</h3>
+        <ul role="list">
+          <li><strong>Online:</strong> per Link im Browser, ohne Anmeldung. Ich zeichne live auf dem Grafiktablett.</li>
+          <li><strong>In Frankfurt:</strong> für Gruppen ab etwa 6{NBSP}Personen.</li>
+          <li><strong>Bei dir zu Hause:</strong> bei Einzelstunden {angaben.hausbesuch}.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Wie du bezahlst</h3>
+        <p>Bezahlen kannst du per Überweisung, PayPal oder bar.</p>
+        <p class="klein">Kleinunternehmer gemäß §{NBSP}19{NBSP}UStG, daher keine Umsatzsteuer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Energy levels. --je-euro is the scale: every euro is exactly this high. */
+  .buehne {
+    --je-euro: 1.9rem;
+    --kasten: 2.5rem;
+  }
+  .auftakt .vorspann {
+    margin-top: 1rem;
+  }
+  .werbung {
+    margin-top: 2rem;
+    max-width: 30rem;
+  }
+  .werbung strong {
+    display: block;
+    font-family: var(--schrift-titel);
+    font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem);
+    font-weight: 650;
+    line-height: 1.12;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+  .werbung span {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: var(--g-gross);
+    line-height: 1.35;
+  }
+  .diagramm {
+    position: relative;
+    margin-top: 2.75rem;
+    padding: 2.25rem 0 1.75rem 1rem;
+  }
+  /* Axis with a drawn arrowhead */
+  .diagramm::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-left: 1.5px solid var(--text-2);
+  }
+  .diagramm::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: -3.25px;
+    width: 8px;
+    height: 8px;
+    border: solid var(--text-2);
+    border-width: 1.5px 0 0 1.5px;
+    transform: rotate(45deg);
+  }
+  .achse {
+    position: absolute;
+    top: -0.45rem;
+    left: 1rem;
+  }
+  .stufe {
+    display: grid;
+    align-items: end;
+  }
+  .stufe > * {
+    grid-area: 1 / 1;
+  }
+  .abstand {
+    width: var(--je-euro);
+    height: auto;
+    visibility: hidden;
+  }
+  .abstand--breit {
+    display: none;
+  }
+  .stufe__inhalt {
+    border-bottom: 4px solid var(--text);
+  }
+  .stufe__inhalt h3 {
+    font-size: 1.3rem;
+  }
+  .stufe__niveau {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .preis {
+    font-family: var(--schrift-titel);
+    font-size: clamp(4.25rem, 7.2vw, 7rem);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-weight: 700;
+    line-height: 0.74;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    padding-bottom: 0.14em;
+  }
+  .preis__euro {
+    font-size: 0.45em;
+    letter-spacing: 0;
+  }
+  .schale {
+    padding-left: 1rem;
+    color: var(--text);
+    font-size: 1rem;
+  }
+  /* Dotted line from each level back to the axis, where its price can be read off. */
+  .stufen {
+    overflow-x: clip;
+  }
+  .stufe__inhalt {
+    position: relative;
+  }
+  .stufe__inhalt::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    bottom: -3px;
+    width: 100vw;
+    border-top: 2px dotted #b5b3a6;
+  }
+  @media (max-width: 22rem) {
+    .buehne {
+      --kasten: 2.1rem;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .stufe:nth-child(-n + 2) {
+      width: 62%;
+    }
+    .stufe:nth-child(2) {
+      margin-left: 38%;
+    }
+  }
+  @media (min-width: 48rem) {
+    .buehne {
+      --je-euro: 1.15rem;
+      --kasten: 2.5rem;
+      --spalten: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.65fr);
+    }
+    .stufen {
+      display: grid;
+      grid-template-columns: var(--spalten);
+      column-gap: 1rem;
+      align-items: start;
+    }
+    .stufe {
+      display: block;
+    }
+    .abstand--schmal {
+      display: none;
+    }
+    .abstand--breit {
+      display: block;
+    }
+    .schale {
+      text-align: right;
+    }
+  }
+  @media (min-width: 70rem) {
+    .buehne {
+      --je-euro: 1.55rem;
+      --kasten: clamp(3.4rem, 5.1vw, 4.5rem);
+    }
+    .buehne--ecke {
+      display: grid;
+      grid-template-columns: var(--spalten);
+      column-gap: 1rem;
+    }
+    .buehne--ecke .auftakt {
+      grid-area: 1 / 1 / 2 / 4;
+    }
+    .buehne--ecke .diagramm {
+      grid-area: 2 / 1 / 3 / 4;
+    }
+    .buehne--ecke .werbung {
+      z-index: 1;
+      grid-area: 2 / 3;
+      align-self: start;
+      margin-top: 2.75rem;
+      padding-left: 0.9rem;
+    }
+    .buehne--ecke .schale {
+      grid-area: 3 / 3;
+      padding-left: 0.9rem;
+      text-align: left;
+    }
+    .stufen {
+      column-gap: 1.5rem;
+    }
+  }
+
+  /* Fixed-price courses */
+  .feste,
+  .gruppen,
+  .rahmen {
+    margin-top: clamp(4rem, 8vw, 7.5rem);
+  }
+  .feste__kopf p {
+    margin-top: 0.5rem;
+  }
+  .feste ul {
+    margin-top: 1.5rem;
+  }
+  .fest {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 1rem;
+    align-items: baseline;
+    padding-block: 1.15rem;
+    border-top: 1px solid var(--linie);
+  }
+  .fest h4 {
+    font-size: var(--g-gross);
+  }
+  .fest__was {
+    grid-row: 2;
+    color: var(--text-2);
+  }
+  .fest__was > span {
+    display: block;
+  }
+  .fest__preis {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    text-align: right;
+  }
+  .fest__preis strong {
+    display: block;
+    font-family: var(--schrift-titel);
+    font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .fest__preis .klein {
+    display: block;
+    max-width: 7.5rem;
+    margin-left: auto;
+  }
+  @media (min-width: 36rem) {
+    .fest__preis .klein {
+      max-width: none;
+    }
+  }
+  @media (min-width: 62rem) {
+    .feste {
+      display: grid;
+      grid-template-columns: 1fr 2.4fr;
+      gap: 2rem;
+    }
+    .feste ul {
+      margin-top: 0;
+    }
+    .fest {
+      grid-template-columns: 1.05fr 1.35fr 11rem;
+    }
+    .fest__was {
+      grid-area: 1 / 2;
+    }
+    .fest__preis {
+      grid-area: 1 / 3;
+    }
+  }
+
+  /* Target groups: large names, one rule each. The rule lifts on hover. */
+  .gruppen > ul {
+    margin-top: 1.75rem;
+  }
+  .gruppe {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.75rem 2rem;
+  }
+  .gruppe::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 2px;
+    background: var(--text);
+    transition: transform 220ms var(--sanft), background-color 220ms var(--sanft);
+  }
+  .gruppe:hover::before,
+  .gruppe:focus-within::before {
+    background: var(--akzent);
+    transform: translateY(-4px);
+  }
+  .gruppe h4 {
+    font-size: clamp(1.8rem, 1.35rem + 1.9vw, 2.9rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+  }
+  .gruppe__name p {
+    margin-top: 0.5rem;
+  }
+  .gruppe__text {
+    max-width: 30rem;
+  }
+  .gruppe__text .textlink {
+    margin-top: 0.25rem;
+  }
+  .gruppe__angebote li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-block: 0.3rem;
+  }
+  @media (min-width: 48rem) {
+    .gruppe {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2.5rem;
+    }
+    .gruppe__name {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 70rem) {
+    .gruppe {
+      grid-template-columns: 1.15fr 1.1fr 0.95fr;
+      padding-block: 2rem 2.5rem;
+    }
+    .gruppe__name {
+      grid-column: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gruppe::before {
+      transition: none;
+    }
+  }
+
+  .rahmen {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .rahmen h3 {
+    margin-bottom: 1rem;
+  }
+  .rahmen li + li,
+  .rahmen p + p {
+    margin-top: 0.6rem;
+  }
+  @media (min-width: 62rem) {
+    .rahmen {
+      grid-template-columns: 1.4fr 1fr;
+      gap: 4rem;
+    }
+  }
+</style>

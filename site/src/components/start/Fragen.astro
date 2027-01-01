@@ -1,0 +1,123 @@
+---
+import { parse } from 'yaml';
+import { z } from 'astro/zod';
+import faqRoh from '../../content/faq.yaml?raw';
+import { angaben, euro, kurse } from '../../lib/daten';
+
+const schema = z.array(z.object({
+  frage: z.string(),
+  antwort: z.string(),
+  link: z.object({ href: z.string(), text: z.string() }).optional(),
+}));
+
+const stufe = (id: string) => {
+  const s = kurse.staffel.find((x) => x.id === id);
+  if (!s) throw new Error(`kurse.yaml: staffel "${id}" missing`);
+  return s;
+};
+const werte: Record<string, string> = {
+  einzelstunde: euro(stufe('einzelstunde').preis),
+  zu_zweit: euro(stufe('zu-zweit').preis),
+  kleingruppe: euro(stufe('kleingruppe').preis),
+  wochengruppe: euro(kurse.wochengruppe.preis),
+  crashkurs: euro(kurse.crashkurs.preis),
+  osterkurs: euro(kurse.osterkurs.preis),
+  gruppe_personen: stufe('kleingruppe').personen,
+  crashkurs_personen: kurse.crashkurs.personen,
+  osterkurs_personen: kurse.osterkurs.personen,
+  kleingruppe_ab: String(stufe('kleingruppe').ab),
+  crashkurs_ab: String(kurse.crashkurs.mindestens),
+  osterkurs_ab: String(kurse.osterkurs.mindestens),
+  absage_stunden: String(angaben.absage.einzeln_stunden),
+  absage_tage: String(angaben.absage.kurs_tage),
+  hausbesuch: angaben.hausbesuch,
+};
+const einsetzen = (text: string) =>
+  text
+    .replace(/\{(\w+)\}/g, (_, name: string) => {
+      const wert = werte[name];
+      if (wert === undefined) throw new Error(`faq.yaml: unknown placeholder {${name}}`);
+      return wert;
+    })
+    .replace(/(\d) (?=(Personen|Stunden|Tage)\b)/g, '$1\u00a0');
+
+const fragen = schema.parse(parse(faqRoh));
+---
+<section class="papier abschnitt" id="fragen" data-grund="papier">
+  <div class="breite fragen">
+    <h2>Häufige Fragen</h2>
+    <div class="liste">
+      {fragen.map((f) => (
+        <details>
+          <summary><span>{f.frage}</span></summary>
+          <div class="antwort">
+            <p>{einsetzen(f.antwort)}</p>
+            {f.link && <a class="textlink" href={f.link.href}>{f.link.text}</a>}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .fragen {
+    display: grid;
+    gap: 2rem;
+  }
+  details {
+    border-top: 1px solid var(--linie);
+  }
+  details:last-child {
+    border-bottom: 1px solid var(--linie);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 4rem;
+    padding-block: 0.9rem;
+    font-family: var(--schrift-titel);
+    font-size: var(--g-gross);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '';
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.3rem;
+    border: solid var(--akzent);
+    border-width: 0 2.5px 2.5px 0;
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform 200ms var(--sanft);
+  }
+  details[open] summary::after {
+    transform: translateY(25%) rotate(225deg);
+  }
+  summary:hover {
+    color: var(--akzent);
+  }
+  .antwort {
+    max-width: 41rem;
+    padding: 0 2.5rem 1.5rem 0;
+  }
+  @media (min-width: 62rem) {
+    .fragen {
+      grid-template-columns: 1fr 2fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    summary::after {
+      transition: none;
+    }
+  }
+</style>
