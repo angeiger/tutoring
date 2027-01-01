@@ -64,7 +64,7 @@ Die ersten beiden stehen in `site/src/content/atom.yaml`, der dritte in `site/sr
 
 ## Gestaltung und Chemie
 
-- **π-Wolke mit 75 % der Dichte**, alle anderen Orbitale mit 90 %: Bei 90 % verschmilzt der Ring zu einer geschlossenen Linse, die Mitte wäre nicht mehr zu sehen.
+- **π-Wolke mit 65 % der Dichte**, alle anderen Orbitale mit 90 %: Bei 90 % verschmilzt der Ring zu einer geschlossenen Linse, die Mitte wäre nicht mehr zu sehen.
 - **Protonen in gedämpftem Gelb** (`#D4944C`): unterscheidbar von der hellen Farbe der negativen Orbitalphase.
 - **Hero-Bilder stammen aus der Live-Szene**, nicht aus Blender: So blendet das Standbild ohne Sprung in die bewegte Wolke über.
 - **Hülle als Kugel mit 1,70 Å** (Van-der-Waals-Radius von Kohlenstoff): etabliertes Maß für die Atomgröße und umschließt alle gezeigten Orbitale.

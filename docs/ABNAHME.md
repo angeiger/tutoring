@@ -62,7 +62,7 @@ Alle Zahlen und Kurven sind unabhängig nachgerechnet. **[V]** heißt: bewusste 
 8. Sechs Protonen machen Kohlenstoff zu Kohlenstoff, die Zahl der Neutronen bestimmt das Isotop.
 9. Maßstäblich wäre der Kern unsichtbar. (Atom etwa 60.000-mal so groß wie der Kern.)
 10. Benzol: sechs Kohlenstoffatome, ein Ring, sechs Elektronen, die allen gehören. **[V]** (Gemeint sind die π-Elektronen. Die Wasserstoffatome nennt der Text nicht, das Bild zeigt sie.)
-11. Orbitalbilder: wasserstoffähnliche Funktionen mit effektiver Kernladung, Flächen mit 90 % der Dichte. **[V]** (Einelektronen-Näherung.) Die π-Wolke zeigt 75 % der Dichte, damit der Ring erkennbar bleibt. **[V]**
+11. Orbitalbilder: wasserstoffähnliche Funktionen mit effektiver Kernladung, Flächen mit 90 % der Dichte. **[V]** (Einelektronen-Näherung.) Die π-Wolke zeigt 65 % der Dichte, damit der Ring erkennbar bleibt. **[V]**
 12. Petrol und Gelb stehen für die Vorzeichen der Wellenfunktion. Die Protonen im Kern sind in einem gedämpften Gelb gehalten, dort hat die Farbe nichts mit dem Vorzeichen zu tun. **[V]**
 13. Bild 2p: drei Hanteln im rechten Winkel, zwei einfach besetzt, die dritte leer und deshalb blass.
 14. Bild 2s: im Inneren wechselt das Vorzeichen, Knotenfläche bei 0,33 Å.
