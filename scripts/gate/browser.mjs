@@ -196,6 +196,11 @@ const textStateFn = new Function(`
   return { ok, bad };
 `);
 
+/** Same words, different typography: ignores word joiners, non-breaking characters and the final full stop. */
+const plain = (t) => t.replace(/[\u2060\u200b\u00ad]/g, '').replace(/\u2011/g, '-').replace(/\s+/g, ' ').trim().replace(/\.$/, '');
+/** Hints that only make sense while the live scene runs. Everything else must be readable without JavaScript. */
+const SCENE_ONLY = new Set(['Dein Cursor ist jetzt eine Ladung']);
+
 const wordsFn = () => {
   const out = [];
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -458,7 +463,8 @@ export async function run(ctx) {
         for (const [i, reason, el, snippet] of r.bad) badMap.set(i, { reason, el, snippet });
       }, true);
       // Hidden on purpose is fine when the same text is rendered elsewhere (desktop nav vs. mobile menu).
-      const unresolved = [...badMap.entries()].filter(([i, b]) => !okSet.has(i) && !okTexts.has(b.snippet));
+      const shown = new Set([...okTexts].map(plain));
+      const unresolved = [...badMap.entries()].filter(([i, b]) => !okSet.has(i) && !shown.has(plain(b.snippet)) && !SCENE_ONLY.has(plain(b.snippet)));
       const byReason = new Map();
       for (const [, b] of unresolved) {
         const k = `${b.reason} | ${b.el}`;

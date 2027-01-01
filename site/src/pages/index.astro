@@ -1,7 +1,6 @@
 ---
 import Seite from '../layouts/Seite.astro';
-import Hero from '../components/Hero.astro';
-import Atom from '../components/Atom.astro';
+import Reise from '../components/Reise.astro';
 import Kurse from '../components/start/Kurse.astro';
 import Katalysator from '../components/start/Katalysator.astro';
 import Ablauf from '../components/start/Ablauf.astro';
@@ -18,8 +17,7 @@ import { startseite } from '../lib/jsonld';
   pfad="/"
   jsonld={startseite()}
 >
-  <Hero />
-  <Atom />
+  <Reise />
   <Kurse />
   <Katalysator />
   <Ablauf />

@@ -1,0 +1,31 @@
+---
+/**
+ * Hero and atom as one journey. Without JavaScript this is just the two sections in a row (stage C).
+ * scripts/reise.ts adds the class reise--live, which pins the stage and stacks the texts on it.
+ */
+import { parse } from 'yaml';
+import roh from '../content/atom.yaml?raw';
+import Hero from './Hero.astro';
+import Atom from './Atom.astro';
+import '../styles/reise.css';
+const ebenen = [...(parse(roh) as { id: string; titel: string }[]), { id: 'logo', titel: 'Ein Fach: Chemie.' }];
+---
+<div class="reise dunkel" data-reise>
+  <div class="szene" aria-hidden="true">
+    <div class="szene__schimmer"></div>
+    <canvas class="szene__leinwand"></canvas>
+    <div class="szene__schleier"></div>
+    <p class="szene__ladung">Dein Cursor ist jetzt eine Ladung.</p>
+    <p class="szene__modell">Modell. Der Kern ist stark vergrößert dargestellt.</p>
+  </div>
+  <Hero />
+  <nav class="szenenskala" aria-label="Ebenen des Atoms">
+    <ol role="list">
+      {ebenen.map((e) => <li><a href={`#ebene-${e.id}`} data-zu={e.id}><span>{e.titel.replace(/\.$/, '')}</span></a></li>)}
+    </ol>
+  </nav>
+  <Atom />
+</div>
+<script>
+  import '../scripts/reise';
+</script>

@@ -26,6 +26,7 @@ scripts/    build and checks
 
 - `scripts/build` – build into `frontend/` and check it. `--probe NAME` builds into `.build/NAME`, `--aktuell` fails if `frontend/` is stale, `--live` refuses while a release blocker is open.
 - `scripts/pruefen` – the automatic gate (CSP, links, HTML, axe, Lighthouse, forms, no-JS).
+- `node scripts/test-szene.mjs` – behaviour of the live scene (pinning, scale, resize, fallbacks). `?stufe=a|b|c` fixes the stage in the browser.
 - Preview: `php -S 127.0.0.1:4321 -t frontend`.
 - Needs Node ≥ 22.23.4; the scripts find a suitable one in `~/.local/opt/node-v*` themselves.
 
