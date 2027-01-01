@@ -30,6 +30,8 @@ Ich bin kein Anwalt. Diese Punkte sind beim Schreiben der Entwürfe aufgefallen.
 ## Vor dem Livegang auf dem Server testen
 
 - Echter Mailversand beider Formulare. In der VM landet die Mail nur in `backend/dev-mail.log`.
+- Besucher-IP hinter dem Plesk-Proxy: sechs Anfragen vom Laptop schicken (die sechste wird abgelehnt), danach eine über Mobilfunk. Wird auch die abgelehnt, sieht PHP nur die Adresse des Proxys und alle Besucher teilen sich das Limit.
+- Kopfzeilen von `/` und einer Datei unter `/_astro/` ansehen: Liefert nginx sie selbst aus, fehlt die Content-Security-Policy.
 - PHP-Version und `open_basedir` in Plesk. Getestet ist mit PHP 8.5, nicht mit 8.1.
 
 ## Vorschläge zu Sätzen aus deinem Protokoll
@@ -57,7 +59,8 @@ Die ersten beiden stehen in `site/src/content/atom.yaml`, der dritte in `site/sr
 
 ## Technik
 
-- **Formular zählt Sendungen pro Anschluss** mit einem Hashwert der IP-Adresse und täglich wechselndem Zufallswert, Werte, die älter als eine Stunde sind, werden bei der nächsten Sendung gelöscht. Kein Captcha, kein fremder Dienst. Steht so in der Datenschutzerklärung.
+- **Formular zählt Sendungen pro Anschluss** mit einem Hashwert der IP-Adresse und täglich wechselndem Zufallswert, Werte, die älter als eine Stunde sind, werden beim nächsten Aufruf eines Formulars gelöscht. Grenzen pro Stunde: 5 Anfragen und 10 Widerrufe je Anschluss. Kein Captcha, kein fremder Dienst. Steht so in der Datenschutzerklärung.
+- **Bestätigungen zum Widerruf sind begrenzt** auf 3 je Empfänger und 30 insgesamt pro Stunde, damit niemand darüber fremde Postfächer flutet. Der Widerruf selbst kommt auch darüber hinaus bei dir an, die Seite sagt dann, dass keine Bestätigungsmail kam.
 - **Unsichtbares Feld `website` gegen Programme:** Es trägt `autocomplete="off"`, mit Passwortmanagern ist es nicht getestet. Füllt einer es trotzdem aus, geht eine echte Anfrage still verloren. Beim Widerruf erscheint stattdessen eine Fehlermeldung.
 - **`scripts/build` baut erst nach `.build/neu`** und ersetzt `frontend/` nur nach bestandener Prüfung: Ein Fehler lässt nie eine halbe Seite zurück.
 - **Livesperre in `angaben.yaml`:** Nur Andreas setzt dort `erledigt: true`.

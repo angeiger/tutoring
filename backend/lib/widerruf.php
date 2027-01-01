@@ -34,7 +34,7 @@ function ec_validate_withdrawal(): array
             } elseif (ec_length($value) > $max) {
                 $errors[] = $label . ' ist zu lang (höchstens ' . $max . ' Zeichen).';
                 $value = '';
-            } elseif (preg_match('~://|\bwww\.~i', $value) === 1) {
+            } elseif (preg_match('~://|\bwww\.|\b(?:[a-z0-9-]+\.)+[a-z]{2,}/~i', $value) === 1) {
                 // The confirmation goes to the address given here; do not let it carry links.
                 $errors[] = $label . ' darf keine Links enthalten.';
                 $value = '';
@@ -90,8 +90,11 @@ function ec_check_token(string $token, array $v, string $secret): ?string
     return null;
 }
 
-/** Every refusal of a withdrawal: says clearly that nothing was sent and names the mail address. */
-function ec_withdrawal_error(int $status, string $intro, array $messages = [], array $headers = []): never
+/**
+ * Every refusal of a withdrawal: says clearly that nothing was sent and names the mail address.
+ * $historyBack = false for step 2: the page before is a POST result that the browser cannot restore.
+ */
+function ec_withdrawal_error(int $status, string $intro, array $messages = [], array $headers = [], bool $historyBack = true): never
 {
     ec_error_page(
         $status,
@@ -100,7 +103,8 @@ function ec_withdrawal_error(int $status, string $intro, array $messages = [], a
         EC_WITHDRAWAL_PAGE,
         'Zurück zum Widerruf',
         $headers,
-        'Du kannst deinen Widerruf jederzeit auch per E-Mail erklären: '
+        'Du kannst deinen Widerruf jederzeit auch per E-Mail erklären: ',
+        $historyBack
     );
 }
 
@@ -123,15 +127,17 @@ function ec_handle_withdrawal(): never
         ec_withdrawal_error(422, 'Die Eingabe war nicht vollständig. Bitte beginne beim Widerrufsformular.');
     }
 
+    $back = $step === '1';
+
     [$v, $errors] = ec_validate_withdrawal();
     if ($errors !== []) {
-        ec_withdrawal_error(422, 'Bitte korrigiere Folgendes:', $errors);
+        ec_withdrawal_error(422, 'Bitte korrigiere Folgendes:', $errors, [], $back);
     }
 
     $secret = ec_secret();
     if ($secret === null) {
         error_log('einfachchemie: no writable data directory for the withdrawal secret');
-        ec_withdrawal_error(500, 'Das liegt an uns, nicht an dir: Der Server kann den Widerruf gerade nicht bearbeiten.');
+        ec_withdrawal_error(500, 'Das liegt an uns, nicht an dir: Der Server kann den Widerruf gerade nicht bearbeiten.', [], [], $back);
     }
 
     if ($step === '1') {
@@ -171,17 +177,18 @@ function ec_withdrawal_step_two(array $v, string $secret): never
     $token = ec_post('token');
     $why = $token === null ? 'invalid' : ec_check_token($token, $v, $secret);
     if ($why === 'invalid') {
-        ec_withdrawal_error(422, 'Die Bestätigung gehört nicht zu dieser Eingabe. Bitte beginne noch einmal beim Widerrufsformular.');
+        ec_withdrawal_error(422, 'Die Bestätigung gehört nicht zu dieser Eingabe. Bitte beginne noch einmal beim Widerrufsformular.', [], [], false);
     }
     if ($why === 'expired') {
-        ec_withdrawal_error(422, 'Die Bestätigung ist abgelaufen. Bitte fülle das Widerrufsformular noch einmal aus.');
+        ec_withdrawal_error(422, 'Die Bestätigung ist abgelaufen. Bitte fülle das Widerrufsformular noch einmal aus.', [], [], false);
     }
     if ($why === 'early') {
-        ec_withdrawal_error(422, 'Das ging sehr schnell. Bitte lies die Zusammenfassung und klicke dann noch einmal auf „Widerruf bestätigen“.');
+        ec_withdrawal_error(422, 'Die Bestätigung ist noch nicht gültig. Bitte beginne noch einmal beim Widerrufsformular.', [], [], false);
     }
 
-    if (!ec_rate_limit('widerruf', false)) {
-        ec_withdrawal_error(429, 'Von deinem Anschluss kamen gerade mehrere Widerrufe. Bitte versuche es in einer Stunde noch einmal.', [], ['Retry-After: 3600']);
+    // Counted before sending, in one locked step: parallel requests cannot all slip through.
+    if (!ec_rate_limit('widerruf', true)) {
+        ec_withdrawal_error(429, 'Von deinem Anschluss kamen gerade mehrere Widerrufe. Bitte versuche es in einer Stunde noch einmal.', [], ['Retry-After: 3600'], false);
     }
 
     $when = ec_berlin_now();
@@ -194,9 +201,8 @@ function ec_withdrawal_step_two(array $v, string $secret): never
         . "Eingang:      {$time}\n";
     if (!ec_send_mail($cfg['recipient'], 'Widerruf – ' . $v['name'], $toUs, $v['email'])) {
         error_log('einfachchemie: withdrawal mail could not be sent');
-        ec_withdrawal_error(500, 'Das liegt an uns, nicht an dir: Der Versand hat nicht geklappt.');
+        ec_withdrawal_error(500, 'Das liegt an uns, nicht an dir: Der Versand hat nicht geklappt.', [], [], false);
     }
-    ec_rate_limit('widerruf', true);
 
     // Fixed text; only name, contract, e-mail and time are inserted, each on its own line
     // (the confirmation must restate the declaration, § 356a Abs. 4 BGB).
@@ -208,15 +214,26 @@ function ec_withdrawal_step_two(array $v, string $secret): never
         . "Eingang:   {$time}\n\n"
         . "Du hast den Vertrag widerrufen. Wenn etwas nicht stimmt, antworte einfach auf diese E-Mail.\n\n"
         . "Einfach Chemie\n" . $cfg['recipient'] . "\n";
-    $confirmed = ec_send_mail($v['email'], 'Eingangsbestätigung deines Widerrufs', $confirmation, $cfg['recipient'], ['Auto-Submitted' => 'auto-generated']);
-    if (!$confirmed) {
-        error_log('einfachchemie: withdrawal confirmation could not be sent');
+    // The confirmation goes to an address the sender chose, so it is capped: per recipient and in
+    // total per hour. Above the cap the withdrawal still reaches us; only the confirmation is skipped.
+    $confirmed = false;
+    if (ec_rate_apply([['confirmation_recipient', strtolower($v['email'])], ['confirmation_total', '*']], true)) {
+        $confirmed = ec_send_mail($v['email'], 'Eingangsbestätigung deines Widerrufs', $confirmation, $cfg['recipient'], ['Auto-Submitted' => 'auto-generated']);
+        if (!$confirmed) {
+            error_log('einfachchemie: withdrawal confirmation could not be sent');
+        }
+    } else {
+        error_log('einfachchemie: withdrawal confirmation skipped (cap reached)');
     }
 
-    $note = $confirmed ? '' : '<p class="hinweis">Die Bestätigung per E-Mail konnte nicht gesendet werden. Dein Widerruf ist trotzdem bei uns angekommen. Mach am besten einen Screenshot dieser Seite.</p>';
-    $html = ec_render_template('/widerruf/gesendet/index.html', ['ZEITPUNKT' => ec_h($time), 'HINWEIS' => $note]);
+    // Nothing here may promise a confirmation mail unless it was sent.
+    $lead = '<p class="vorspann">Eingegangen am <strong class="zahl">' . ec_h($time) . '</strong>.</p>';
+    $note = $confirmed
+        ? '<p>Die Bestätigung mit deinen Angaben schicke ich dir per E-Mail. Sie sollte gleich ankommen. Schau sonst bitte im Spam-Ordner nach oder schreib an ' . ec_mailto_link() . '.</p>'
+        : '<p class="hinweis">Die Bestätigung per E-Mail konnte nicht gesendet werden. Dein Widerruf ist trotzdem bei uns angekommen. Mach am besten einen Screenshot dieser Seite.</p>';
+    $html = ec_render_template('/widerruf/gesendet/index.html', ['UEBERSCHRIFT' => 'Dein Widerruf ist eingegangen', 'EINGANG' => $lead, 'HINWEIS' => $note]);
     if ($html === null) {
-        $html = ec_emergency_page('Dein Widerruf ist eingegangen', '<p>Eingegangen am ' . ec_h($time) . '.</p>' . $note);
+        $html = ec_emergency_page('Dein Widerruf ist eingegangen', $lead . $note);
     }
     ec_respond(200, $html);
 }

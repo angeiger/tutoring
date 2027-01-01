@@ -94,11 +94,11 @@ function ec_validate_enquiry(): array
     return [$v, $errors];
 }
 
-/** Conservative address check: one address, no display name, no quotes, no whitespace. */
+/** Conservative address check: one address, no display name, no double quotes, no whitespace. An apostrophe is allowed in the local part (o'brien@…). */
 function ec_is_plain_email(string $email): bool
 {
     return strlen($email) <= 254
-        && preg_match('/^[^\s<>"\',;()\[\]\\\\@]+@[^\s<>"\',;()\[\]\\\\@]+$/', $email) === 1
+        && preg_match('/^[^\s<>",;()\[\]\\\\@]+@[^\s<>"\',;()\[\]\\\\@]+$/', $email) === 1
         && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
@@ -174,7 +174,8 @@ function ec_handle_enquiry(): never
         }
     }
 
-    if (!ec_rate_limit('anfrage', false)) {
+    // Counted before sending, in one locked step: parallel requests cannot all slip through.
+    if (!ec_rate_limit('anfrage', true)) {
         ec_error_page(429, 'Von deinem Anschluss kamen gerade mehrere Anfragen. Bitte versuche es später noch einmal.', [], '/#anfrage', 'Zurück zum Formular', ['Retry-After: 3600']);
     }
 
@@ -186,7 +187,6 @@ function ec_handle_enquiry(): never
         error_log('einfachchemie: enquiry mail could not be sent');
         ec_error_page(500, 'Deine Anfrage konnte leider nicht gesendet werden. Das liegt an uns, nicht an dir.');
     }
-    ec_rate_limit('anfrage', true);
 
     header('Location: /danke/', true, 303);
     exit;

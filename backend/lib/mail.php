@@ -73,6 +73,10 @@ function ec_send_mail(string $to, string $subject, string $body, ?string $replyT
     foreach ($extraHeaders as $k => $v) {
         $headers[] = $k . ': ' . $v;
     }
+    if (!function_exists('mail')) {
+        error_log('einfachchemie: mail() is not available on this server');
+        return false;
+    }
     // Envelope sender fixed by us; never derived from user input.
     return @mail(
         $to,

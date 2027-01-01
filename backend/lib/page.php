@@ -85,10 +85,11 @@ function ec_emergency_page(string $title, string $bodyHtml): string
 /**
  * Error page in the site design (/formular-fehler/). The page explains what went wrong
  * and always names the e-mail address as the way around the form.
+ * $historyBack = false makes the back link a plain link (after a POST that cannot be restored).
  *
  * @param list<string> $messages plain text, escaped here
  */
-function ec_error_page(int $status, string $intro, array $messages = [], string $backHref = '/#anfrage', string $backText = 'Zurück zum Formular', array $headers = [], string $mailLead = 'Du kannst auch direkt schreiben: '): never
+function ec_error_page(int $status, string $intro, array $messages = [], string $backHref = '/#anfrage', string $backText = 'Zurück zum Formular', array $headers = [], string $mailLead = 'Du kannst auch direkt schreiben: ', bool $historyBack = true): never
 {
     $list = '';
     if ($messages !== []) {
@@ -100,7 +101,7 @@ function ec_error_page(int $status, string $intro, array $messages = [], string 
     }
     $content = '<p class="fehler-einleitung">' . ec_h($intro) . '</p>' . $list
         . '<p>' . ec_h($mailLead) . ec_mailto_link() . '</p>'
-        . '<p><a class="knopf" data-zurueck href="' . ec_h($backHref) . '">' . ec_h($backText) . '</a></p>';
+        . '<p><a class="knopf"' . ($historyBack ? ' data-zurueck' : '') . ' href="' . ec_h($backHref) . '">' . ec_h($backText) . '</a></p>';
 
     $html = ec_render_template('/formular-fehler/index.html', ['FEHLER' => $content]);
     if ($html === null) {

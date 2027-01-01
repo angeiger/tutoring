@@ -109,9 +109,9 @@ function starte(form: HTMLFormElement): void {
     if (taste) taste.disabled = true;
   });
 
-  // Coming back with the browser's back button (bfcache): the button must work again.
-  window.addEventListener('pageshow', (e) => {
-    if (e.persisted && taste) taste.disabled = false;
+  // Every time the page is shown (also after the back button): the button must work again.
+  window.addEventListener('pageshow', () => {
+    if (taste) taste.disabled = false;
   });
 }
 

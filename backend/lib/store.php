@@ -66,42 +66,74 @@ function ec_secret(): ?string
     };
     $secret = $read();
     if ($secret === null) {
-        $old = umask(0077);
-        // 'x' fails when another request created the file in the meantime; then we read theirs.
-        $h = @fopen($file, 'x');
-        umask($old);
-        if ($h !== false) {
-            fwrite($h, bin2hex(random_bytes(32)));
-            fclose($h);
+        // Missing, empty or truncated file: heal it. One process at a time (lock), the new key is
+        // written to a temporary file, checked, and moved into place in one step, so nobody ever
+        // reads a half-written key. After the lock the file is read again: whoever was first wins.
+        $lock = @fopen($dir . '/secret.lock', 'c');
+        if ($lock !== false && flock($lock, LOCK_EX)) {
+            $secret = $read();
+            if ($secret === null) {
+                $new = bin2hex(random_bytes(32));
+                $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+                $old = umask(0077);
+                $written = @file_put_contents($tmp, $new);
+                umask($old);
+                if ($written === strlen($new) && @file_get_contents($tmp) === $new && @rename($tmp, $file)) {
+                    $secret = $read();
+                } else {
+                    @unlink($tmp);
+                }
+            }
+            flock($lock, LOCK_UN);
         }
-        $secret = $read();
+        if ($lock !== false) {
+            fclose($lock);
+        }
     }
     return $secret;
 }
 
 /**
- * Rate limit. Returns true if the client may proceed.
- * $record = true counts this hit. No storage available: the limit is skipped (returns true).
- * $bucket = null only cleans up (see ec_rate_purge()).
+ * Rate limit for the calling client (hashed address). Returns true if the client may proceed.
+ * $record = true counts this hit in the same locked step as the check, so parallel requests
+ * cannot all slip through. No storage available: the limit is skipped (returns true).
+ */
+function ec_rate_limit(string $bucket, bool $record): bool
+{
+    return ec_rate_apply([[$bucket, ec_client_ip()]], $record);
+}
+
+/** Housekeeping on every call of a handler: drops hashes older than one hour. */
+function ec_rate_purge(): void
+{
+    ec_rate_apply(null, false);
+}
+
+/**
+ * Core of the rate limiter. $checks are [bucket, subject] pairs (subject: client address,
+ * recipient address or a fixed word). All pairs must be under their limit; if so and $record
+ * is true, all of them are counted, otherwise none. null = only clean up.
  *
  * Every call first deletes all hashes whose newest hit is older than the longest window
- * (one hour): they no longer limit anybody and must not be kept. When nothing is left,
- * the file, including the salt, is removed.
+ * (one hour): they no longer limit anybody and must not be kept. Only hashes of
+ * (daily salt + bucket + subject) are stored, never the subject itself. When nothing is
+ * left the file stays empty (no hashes, the salt is gone with the next day's start).
+ *
+ * @param list<array{0:string,1:string}>|null $checks
  */
-function ec_rate_limit(?string $bucket, bool $record): bool
+function ec_rate_apply(?array $checks, bool $record): bool
 {
     $cfg = ec_config()['rate'];
-    $limit = $bucket === null ? null : ($cfg[$bucket] ?? null);
     $dir = ec_data_dir();
-    $ip = ec_client_ip();
-    if ($dir === null || ($bucket !== null && ($limit === null || $ip === ''))) {
+    if ($dir === null) {
         return true;
     }
-    $keep = max(array_map(static fn(array $l): int => (int) $l['window'], $cfg) ?: [3600]);
+    $checks = array_values(array_filter($checks ?? [], static fn(array $c): bool => isset($cfg[$c[0]]) && $c[1] !== ''));
     $path = $dir . '/ratelimit.json';
-    if ($bucket === null && !is_file($path)) {
-        return true;    // nothing to clean, do not create a file
+    if ($checks === [] && !is_file($path)) {
+        return true;    // nothing to count, nothing to clean: do not create a file
     }
+    $keep = max(array_map(static fn(array $l): int => (int) $l['window'], $cfg) ?: [3600]);
     $h = @fopen($path, 'c+');
     if ($h === false) {
         return true;
@@ -127,14 +159,18 @@ function ec_rate_limit(?string $bucket, bool $record): bool
         }
 
         $allowed = true;
-        if ($bucket !== null) {
-            $key = substr(hash('sha256', $state['salt'] . '|' . $bucket . '|' . $ip), 0, 32);
-            $recent = array_values(array_filter(
-                $state['hits'][$key] ?? [],
-                static fn(int $ts): bool => $ts > $now - (int) $limit['window']
-            ));
-            $allowed = count($recent) < (int) $limit['max'];
-            if ($allowed && $record) {
+        $keys = [];
+        foreach ($checks as [$bucket, $subject]) {
+            $limit = $cfg[$bucket];
+            $key = substr(hash('sha256', $state['salt'] . '|' . $bucket . '|' . $subject), 0, 32);
+            $keys[] = $key;
+            $recent = array_filter($state['hits'][$key] ?? [], static fn(int $ts): bool => $ts > $now - (int) $limit['window']);
+            if (count($recent) >= (int) $limit['max']) {
+                $allowed = false;
+            }
+        }
+        if ($allowed && $record) {
+            foreach ($keys as $key) {
                 $state['hits'][$key] = array_merge($state['hits'][$key] ?? [], [$now]);
             }
         }
@@ -144,18 +180,10 @@ function ec_rate_limit(?string $bucket, bool $record): bool
         if ($state['hits'] !== []) {
             fwrite($h, json_encode($state));
             fflush($h);
-        } else {
-            @unlink($path);     // nothing worth keeping: no hashes, no salt
         }
         return $allowed;
     } finally {
         flock($h, LOCK_UN);
         fclose($h);
     }
-}
-
-/** Housekeeping on every call of a handler: drops hashes older than one hour. */
-function ec_rate_purge(): void
-{
-    ec_rate_limit(null, false);
 }

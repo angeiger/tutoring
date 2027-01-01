@@ -2,7 +2,7 @@
 #
 # Rules for this file:
 # - Everything that needs a module sits in <IfModule>, so a missing module never causes HTTP 500.
-# - The only directives outside <IfModule> are ErrorDocument, Options and AddDefaultCharset (all core).
+# - The only directives outside <IfModule> are ErrorDocument, Options, AddDefaultCharset and FileETag (all core).
 # - No HSTS yet (deliberately): first check that HTTPS works everywhere, then add it.
 # - No php_value / php_flag: they cause HTTP 500 when PHP runs as FPM/FastCGI.
 # - Tested with a real Apache: scripts/test-formular.mjs
@@ -28,6 +28,8 @@ AddDefaultCharset UTF-8
 # mod_alias instead of mod_rewrite: works even if the host forbids FollowSymLinks.
 <IfModule mod_alias.c>
     RedirectMatch 403 "(^|/)\.(?!well-known(/|$))"
+    # Fallback location of the PHP backend if open_basedir blocks ../backend (see anfrage.php).
+    RedirectMatch 403 "^/_private(/|$)"
 </IfModule>
 
 # --- www -> without www (301) ------------------------------------------------------------
@@ -41,6 +43,13 @@ AddDefaultCharset UTF-8
     RewriteCond %{REQUEST_URI} !^/\.well-known/
     RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 </IfModule>
+
+# --- Validators --------------------------------------------------------------------------
+# HTML is sent with "no-cache": the browser asks again and should get "304 Not Modified".
+# With mod_deflate, Apache appends "-gzip" to the ETag, and the browser's If-None-Match then
+# never matches, so every visit would download the page again. Without ETag the browser
+# revalidates with Last-Modified, which is stable. Core directive, no module needed.
+FileETag None
 
 # --- File types --------------------------------------------------------------------------
 <IfModule mod_mime.c>
@@ -71,7 +80,7 @@ AddDefaultCharset UTF-8
     <If "%{REQUEST_URI} =~ m#^/_astro/#">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </If>
-    # HTML (pages and folder URLs): always ask again, the answer is usually "304 Not Modified".
+    # HTML (pages and folder URLs): always ask again; thanks to FileETag None the answer is usually "304 Not Modified".
     <If "%{REQUEST_URI} =~ m#(/|\.html)$#">
         Header set Cache-Control "no-cache"
     </If>

@@ -1,20 +1,23 @@
 ---
 /**
- * Answer after step 2. widerruf.php fills <!--ZEITPUNKT--> (date and time, Europe/Berlin) and
- * <!--HINWEIS--> (only set if the confirmation mail could not be sent).
- * Opened directly, the zones show neutral default text.
+ * Answer after step 2 (backend/lib/widerruf.php). PHP fills three zones:
+ *   UEBERSCHRIFT  the heading text
+ *   EINGANG       the sentence with date and time (Europe/Berlin)
+ *   HINWEIS       what happens next: the confirmation mail, or the note that it could not be sent
+ * Opened directly, nothing here claims that a withdrawal arrived.
  */
 import Seite from '../../layouts/Seite.astro';
-import { angaben } from '../../lib/daten';
-const { email } = angaben.kontakt;
 ---
-<Seite titel="Dein Widerruf ist eingegangen – Einfach Chemie" beschreibung="Dein Widerruf ist bei mir eingegangen. Die Bestätigung kommt per E-Mail." pfad="/widerruf/gesendet/" noindex>
+<Seite titel="Bestätigung deines Widerrufs – Einfach Chemie" beschreibung="Bestätigung deines Widerrufs bei Einfach Chemie." pfad="/widerruf/gesendet/" noindex>
   <section class="papier abschnitt" data-grund="papier">
     <div class="breite gesendet">
-      <h1>Dein Widerruf ist eingegangen</h1>
-      <p class="vorspann">Eingegangen am <strong class="zahl"><Fragment set:html="<!--ZEITPUNKT-->" />Datum und Uhrzeit erscheinen hier, sobald du einen Widerruf abgeschickt hast<Fragment set:html="<!--/ZEITPUNKT-->" /></strong>.</p>
-      <div class="gesendet__hinweis"><Fragment set:html="<!--HINWEIS-->" /><Fragment set:html="<!--/HINWEIS-->" /></div>
-      <p>Die Bestätigung mit deinen Angaben schicke ich dir per E-Mail. Sie sollte gleich ankommen. Schau sonst bitte im Spam-Ordner nach oder schreib an <a href={`mailto:${email}`}>{email}</a>.</p>
+      <h1><Fragment set:html="<!--UEBERSCHRIFT-->" />Bestätigung deines Widerrufs<Fragment set:html="<!--/UEBERSCHRIFT-->" /></h1>
+      <div class="gesendet__text">
+        <Fragment set:html="<!--EINGANG-->" />
+        <p class="vorspann">Hier erscheint die Bestätigung, sobald du einen Widerruf abgeschickt hast.</p>
+        <Fragment set:html="<!--/EINGANG-->" />
+        <Fragment set:html="<!--HINWEIS-->" /><Fragment set:html="<!--/HINWEIS-->" />
+      </div>
       <p><a class="knopf" href="/">Zur Startseite</a></p>
     </div>
   </section>
@@ -27,10 +30,14 @@ const { email } = angaben.kontakt;
     justify-items: start;
     max-width: 44rem;
   }
+  .gesendet__text {
+    display: grid;
+    gap: 1.5rem;
+  }
   h1 {
     font-size: clamp(2rem, 1.2rem + 3.5vw, 4rem);
   }
-  .gesendet__hinweis :global(.hinweis) {
+  .gesendet__text :global(.hinweis) {
     padding-left: 0.75rem;
     border-left: 4px solid var(--gelb-text);
     font-weight: 650;

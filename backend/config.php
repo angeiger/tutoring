@@ -30,11 +30,16 @@ return [
     'rate' => [
         'anfrage'  => ['max' => 5,  'window' => 3600],
         'widerruf' => ['max' => 10, 'window' => 3600],
+        // Confirmation mails of the withdrawal only (the withdrawal itself always reaches us):
+        // per recipient address and in total. Keep every window at one hour: the clean-up
+        // rule (hashes older than one hour are deleted) relies on it.
+        'confirmation_recipient' => ['max' => 3,  'window' => 3600],
+        'confirmation_total'     => ['max' => 30, 'window' => 3600],
     ],
 
     // Withdrawal: step 2 needs a token from step 1.
     'withdrawal_token_ttl'     => 3600,  // seconds a token stays valid
-    'withdrawal_token_min_age' => 2,     // seconds a human needs at least to read the summary
+    'withdrawal_token_min_age' => 0,     // a legal right must not be blocked by a timer; only tokens from the future are 'early'
     'contract_max_chars'       => 200,
 
     // Allowed values and their labels (the labels appear in the mail).

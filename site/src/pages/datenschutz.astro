@@ -73,7 +73,7 @@ const inhalt = [
   <p>Die Kennung und deine Antwort auf die Frage „Wie hast du von mir erfahren?“ nutze ich nur, um zu sehen, welche Werbung ankommt. Das ist mein berechtigtes Interesse (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO).</p>
 
   <h2 id="spamschutz">Schutz vor Spam</h2>
-  <p>Damit niemand die Formulare massenhaft abschickt, zählt der Server die erfolgreichen Sendungen pro Anschluss. Dafür speichert er kurzzeitig einen Hashwert deiner IP-Adresse und den Zeitpunkt, nicht die IP-Adresse selbst. In die Berechnung fließt ein Zufallswert ein, der täglich wechselt. Bei jeder weiteren Sendung löscht der Server alle Werte, die älter als eine Stunde sind.</p>
+  <p>Damit niemand die Formulare massenhaft abschickt, zählt der Server die Sendungen pro Anschluss. Dafür speichert er kurzzeitig einen Hashwert deiner IP-Adresse und den Zeitpunkt, nicht die IP-Adresse selbst. Beim Widerruf zählt er außerdem einen Hashwert der angegebenen E-Mail-Adresse, damit niemand fremde Postfächer mit Bestätigungen überschwemmt. In die Berechnung fließt ein Zufallswert ein, der täglich wechselt. Bei jedem Aufruf der Formulare löscht der Server alle Werte, die älter als eine Stunde sind. Kommt länger keine Sendung, bleibt der letzte Wert bis dahin gespeichert.</p>
   <p>Außerdem prüft das Anfrageformular, wie viel Zeit zwischen Öffnen und Absenden liegt, und beide Formulare enthalten ein unsichtbares Feld, das nur Programme ausfüllen. Ein fremder Dienst ist nicht beteiligt. Grundlage ist mein berechtigtes Interesse, die Formulare vor Missbrauch zu schützen (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO).</p>
 
   <h2 id="e-mail">E-Mail</h2>

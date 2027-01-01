@@ -88,7 +88,7 @@ function request({ port, method = 'GET', url = '/', headers = {}, body = null })
 const STUB = {
   'formular-fehler': '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Fehler</title></head><body><header>STUB-KOPF</header><main><h1>Das hat nicht geklappt</h1><!--FEHLER--><p>STUB-DEFAULT-FEHLER</p><!--/FEHLER--></main></body></html>',
   'widerruf/bestaetigen': '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Bestätigen</title></head><body><header>STUB-KOPF</header><main><h1>Widerruf bestätigen</h1><form method="post" action="/widerruf.php"><input type="hidden" name="schritt" value="2"><!--ZUSAMMENFASSUNG--><p>STUB-DEFAULT-ZUSAMMENFASSUNG</p><!--/ZUSAMMENFASSUNG--><!--FELDER--><button type="submit">Widerruf bestätigen</button></form></main></body></html>',
-  'widerruf/gesendet': '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Gesendet</title></head><body><header>STUB-KOPF</header><main><h1>Dein Widerruf ist eingegangen</h1><p>Eingegangen am <!--ZEITPUNKT-->STUB-DEFAULT-ZEIT<!--/ZEITPUNKT-->.</p><!--HINWEIS--><!--/HINWEIS--></main></body></html>',
+  'widerruf/gesendet': '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Bestätigung</title></head><body><header>STUB-KOPF</header><main><h1><!--UEBERSCHRIFT-->Bestätigung deines Widerrufs<!--/UEBERSCHRIFT--></h1><!--EINGANG--><p>STUB-DEFAULT-EINGANG Hier erscheint die Bestätigung, sobald du einen Widerruf abgeschickt hast.</p><!--/EINGANG--><!--HINWEIS--><!--/HINWEIS--></main></body></html>',
 };
 const TEMPLATE_DIRS = Object.keys(STUB);
 
@@ -121,6 +121,8 @@ async function startPhp(name, opts = {}) {
       else fs.writeFileSync(path.join(front, t, 'index.html'), STUB[t]);
     }
   }
+  if (opts.localRaw) fs.writeFileSync(path.join(back, 'config.local.php'), opts.localRaw);
+  if (opts.breakLib) fs.appendFileSync(path.join(back, 'lib/util.php'), '\nthis is not php {{{\n');
   if (opts.local) fs.writeFileSync(path.join(back, 'config.local.php'), `<?php return json_decode(${JSON.stringify(JSON.stringify(opts.local))}, true);\n`);
 
   const mailDir = path.join(root, 'mails');
@@ -135,7 +137,8 @@ async function startPhp(name, opts = {}) {
   const ini = ['-d', 'error_reporting=-1', '-d', 'log_errors=1', '-d', `error_log=${logFile}`, '-d', 'display_errors=0'];
   if (opts.sendmail === 'capture') ini.push('-d', `sendmail_path=${sendmail}`);
   if (opts.sendmail === 'fail') ini.push('-d', 'sendmail_path=/bin/false');
-  const env = { ...process.env, PHP_CLI_SERVER_WORKERS: '2', TMPDIR: phpTmp };
+  for (const x of opts.ini || []) ini.push('-d', x);
+  const env = { ...process.env, PHP_CLI_SERVER_WORKERS: String(opts.workers || 2), TMPDIR: phpTmp };
   if (opts.dev === null) delete env.EINFACHCHEMIE_DEV; else env.EINFACHCHEMIE_DEV = opts.dev ? '1' : '0';
   if (opts.tmpdirMode === 'readonly') fs.chmodSync(phpTmp, 0o555);
   if (opts.readonlyBackend) fs.chmodSync(back, 0o555);
@@ -213,7 +216,7 @@ const berlinStrings = (t0, t1) => {
 
 async function groupEnquiry() {
   const g = new Group('anfrage');
-  const srv = await startPhp('a-main', { dev: true, templates: 'pages', local: { rate: { anfrage: { max: 1000, window: 3600 }, widerruf: { max: 1000, window: 3600 } }, withdrawal_token_min_age: 2 } });
+  const srv = await startPhp('a-main', { dev: true, templates: 'pages', local: { rate: { anfrage: { max: 1000, window: 3600 }, widerruf: { max: 1000, window: 3600 } } } });
   const { post, get } = poster(srv, g);
   const fresh = async (fields, extra) => {
     const before = mailCount(srv);
@@ -251,6 +254,12 @@ async function groupEnquiry() {
   for (const f of ['name', 'email', 'rolle']) await refused(`missing ${f}`, { [f]: '' });
   await refused('name only spaces', { name: '   \u00a0 ' });
   for (const bad of ['keine-mail', 'a@b', 'a b@example.com', '@example.com', 'a@@example.com', '<x@example.com>', '"x y"@example.com', 'x@example.com,y@example.org', 'x@example.com;y@example.org', 'a'.repeat(250) + '@example.com']) await refused(`invalid e-mail ${bad.slice(0, 30)}`, { email: bad });
+  {
+    const before2 = mailLog(srv).length;
+    const x = await fresh({ email: "o'brien@example.com" });
+    g.check("enquiry: o'brien@example.com accepted and used as Reply-To", x.r.status === 303 && mailLog(srv).slice(before2).includes("Reply-To: o'brien@example.com"));
+    await refused("apostrophe in the domain part is refused", { email: "obrien@exa'mple.com" });
+  }
   await refused('name too long (101)', { name: 'x'.repeat(101) });
   g.check('name of 100 characters is fine', (await fresh({ name: 'ä'.repeat(100) })).r.status === 303);
 
@@ -388,7 +397,7 @@ async function withdrawalTests(srv, g, { post, get }) {
   const tplB = fs.readFileSync(path.join(srv.front, 'widerruf/bestaetigen/index.html'), 'utf8');
   const tplG = fs.readFileSync(path.join(srv.front, 'widerruf/gesendet/index.html'), 'utf8');
   for (const m of ['<!--ZUSAMMENFASSUNG-->', '<!--FELDER-->']) g.check(`template bestaetigen has ${m}`, tplB.includes(m));
-  for (const m of ['<!--ZEITPUNKT-->', '<!--HINWEIS-->']) g.check(`template gesendet has ${m}`, tplG.includes(m));
+  for (const m of ['<!--UEBERSCHRIFT-->', '<!--EINGANG-->', '<!--HINWEIS-->']) g.check(`template gesendet has ${m}`, tplG.includes(m));
   g.check('template bestaetigen: form posts schritt=2 and has the exact button text', /name="schritt"[^>]*value="2"|value="2"[^>]*name="schritt"/.test(tplB) && />\s*Widerruf bestätigen\s*</.test(tplB));
   for (const p of ['/widerruf/bestaetigen/', '/widerruf/gesendet/']) {
     const d = await get(p);
@@ -441,10 +450,7 @@ async function withdrawalTests(srv, g, { post, get }) {
   g.check('step 1: XSS in name/vertrag is escaped in text and attributes', r.status === 200 && !r.text.includes('<script>alert') && !r.text.includes('<img src=x') && r.text.includes('&lt;script&gt;alert(1)&lt;/script&gt;') && !/value="[^"]*"><script/.test(r.text), r.text.slice(0, 400));
   const xssToken = (r.text.match(/name="token" value="([^"]+)"/) || [])[1];
 
-  // step 2 too early (token min age is 2 s in this server)
   const step2 = (fields) => post('widerruf.php', { schritt: '2', ...W, ...fields });
-  r = await step2({ token });
-  g.check('step 2 immediately after step 1 → 422 (too fast), nothing sent', r.status === 422 && mailHint(r) && countBefore() === b0, `${r.status}`);
 
   // forged / broken tokens
   const secret = fs.readFileSync(secretPath, 'utf8').trim();
@@ -473,20 +479,19 @@ async function withdrawalTests(srv, g, { post, get }) {
   g.check('token from step 1 of XSS data does not fit W data', (await step2({ token: xssToken })).status === 422);
 
   // expired / early / future (forged with the real secret: valid signature, wrong time)
-  for (const [label, issued, expectText] of [['expired (1 h + 1 s)', now - 3601, /abgelaufen/], ['expired (2 h)', now - 7200, /abgelaufen/], ['issued 1 h in the future', now + 3600, /abgelaufen/], ['issued 30 s in the future (clock skew, too early)', Math.floor(Date.now() / 1000) + 30, /schnell/]]) {
+  for (const [label, issued, expectText] of [['expired (1 h + 1 s)', now - 3601, /abgelaufen/], ['expired (2 h)', now - 7200, /abgelaufen/], ['issued 1 h in the future', now + 3600, /abgelaufen/], ['issued 30 s in the future (clock skew, too early)', Math.floor(Date.now() / 1000) + 30, /noch nicht gültig/]]) {
     const b = countBefore();
     r = await step2({ token: sign(issued) });
     g.check(`step 2 token ${label} → 422 with matching text, nothing sent`, r.status === 422 && mailHint(r) && expectText.test(r.text) && countBefore() === b, `${r.status}`);
   }
   g.check('token valid for 59 minutes (boundary) is accepted', await (async () => { const x = await step2({ token: sign(now - 3599) }); return x.status === 200; })());
 
-  // the real flow: token from step 1 after 2 s
-  await sleep(2100);
+  // the real flow: token from step 1, used immediately (no waiting time for a legal right)
   const t0 = Date.now();
   const b1 = countBefore();
   r = await step2({ token });
   const t1 = Date.now();
-  g.check('step 2 with the token from step 1 (after 2 s) → 200', r.status === 200, `${r.status} ${r.text.slice(0, 200)}`);
+  g.check('step 2 with the token from step 1 (immediately) → 200', r.status === 200, `${r.status} ${r.text.slice(0, 200)}`);
   g.check('step 2 sent exactly two mails', countBefore() - b1 === 2, `${countBefore() - b1}`);
   const zeit = (r.text.match(/(\d\d\.\d\d\.\d{4}, \d\d:\d\d:\d\d Uhr) \((MESZ|MEZ)\)/) || []);
   g.check('result page shows date and time in Europe/Berlin', berlinStrings(t0, t1).includes(zeit[1]), `${zeit[0]} vs ${berlinStrings(t0, t1)[0]}`);
@@ -497,13 +502,61 @@ async function withdrawalTests(srv, g, { post, get }) {
   const confirmText = (e) => e.split('\n\n').slice(1).join('\n\n').replace(/Max Muster|Probe-Kurs vom 3\. Mai|max@example\.org|\d\d\.\d\d\.\d{4}, \d\d:\d\d:\d\d Uhr \((?:MESZ|MEZ)\)/g, '#');
   g.check('confirmation text is fixed (only name, contract, e-mail, time vary)', /^Hallo #,\n\ndein Widerruf ist bei uns eingegangen\./.test(confirmText(entries[1])) && /\nName: +#\nVertrag: +#\nE-Mail: +#\nEingang: +#\n/.test(confirmText(entries[1])), confirmText(entries[1]));
   g.check('confirmation restates the declaration: name, contract, e-mail and time each on their own line', /^Name: +Max Muster$/m.test(entries[1]) && /^Vertrag: +Probe-Kurs vom 3\. Mai$/m.test(entries[1]) && /^E-Mail: +max@example\.org$/m.test(entries[1]) && /^Eingang: +\d\d\.\d\d\.\d{4}, \d\d:\d\d:\d\d Uhr \((?:MESZ|MEZ)\)$/m.test(entries[1]), entries[1]);
+
+  // --- review fixes
+  g.check('result page announces the confirmation mail only because it was sent', /schicke ich dir per E-Mail/.test(r.text) && !/konnte nicht gesendet werden/.test(r.text));
+  g.check('result page: heading and sentence come from the PHP zones', /<h1[^>]*>Dein Widerruf ist eingegangen<\/h1>/.test(r.text) && /Eingegangen am <strong[^>]*>\d\d\.\d\d\.\d{4}/.test(r.text) && !r.text.includes('Hier erscheint die Bestätigung'));
+  const direct = await get('/widerruf/gesendet/');
+  const main = (direct.text.match(/<main[\s\S]*<\/main>/) || [''])[0].replace(/<[^>]*>/g, ' ');
+  g.check('gesendet opened directly: claims no receipt, shows the default text', direct.status === 200 && /Hier erscheint die Bestätigung, sobald du einen Widerruf abgeschickt hast\./.test(main) && !/eingegangen/i.test(main) && !/E-Mail/.test(main), main.replace(/\s+/g, ' ').slice(0, 300));
+  g.check('gesendet <title> does not claim receipt either', !/eingegangen/i.test((direct.text.match(/<title>.*?<\/title>/) || [''])[0]));
+
+  // back links: step 1 errors may use history.back(), step 2 errors must be plain links
+  r = await post('widerruf.php', { schritt: '1', ...W, email: 'kaputt' });
+  g.check('step 1 error: back link uses history (data-zurueck)', r.status === 422 && /data-zurueck/.test(r.text));
+  for (const [label, f] of [['invalid token', { token: 'abc' }], ['expired token', { token: sign(now - 7200) }], ['validation error', { token: token, email: 'kaputt' }]]) {
+    r = await step2(f);
+    g.check(`step 2 error (${label}): back link is a normal link to /widerruf/#widerrufen`, r.status === 422 && !/data-zurueck/.test(r.text) && /href="\/widerruf\/#widerrufen"/.test(r.text), r.text.slice(0, 200));
+  }
+
+  // link filter for name and contract: dates and abbreviations pass, URLs and domains with a path do not
+  for (const ok of ['3.5./4.5.2027', 'u.a./Ost', 'einfachchemie.de vom 1.5.', 'Osterkurs 2.4.–5.4.', 'Kurs Pharmazie, z.B. Crashkurs/Woche 2']) {
+    r = await post('widerruf.php', { schritt: '1', ...W, vertrag: ok });
+    g.check(`contract "${ok}" passes the link filter`, r.status === 200, `${r.status}`);
+  }
+  for (const bad of ['einfachchemie.de/x', 'spam.example.com/a', 'a.de/', 'http://x.example.org', 'WWW.example.org', 'bit.ly/abc', 'shop.example.co.uk/gewinn']) {
+    for (const field of ['vertrag', 'name']) {
+      r = await post('widerruf.php', { schritt: '1', ...W, [field]: bad });
+      g.check(`${field} "${bad}" is refused (no links)`, r.status === 422 && mailHint(r), `${r.status}`);
+    }
+  }
+
+  // apostrophe in addresses
+  r = await post('widerruf.php', { schritt: '1', ...W, email: "o'brien@example.org" });
+  g.check("withdrawal: o'brien@example.org accepted in step 1", r.status === 200 && r.text.includes('o&#039;brien@example.org'), `${r.status}`);
+  const apTok = (r.text.match(/name="token" value="([^"]+)"/) || [])[1];
+  const bAp = countBefore();
+  r = await step2({ token: apTok, email: "o'brien@example.org" });
+  const apLog = mailLog(srv).split(/^=== /m).filter(Boolean).slice(-2);
+  g.check("withdrawal: o'brien@example.org gets the confirmation", r.status === 200 && countBefore() - bAp === 2 && apLog[1].includes("To: o'brien@example.org") && apLog[0].includes("Reply-To: o'brien@example.org"), apLog.join('|').slice(0, 300));
+
+  // secret.key heals itself (empty, truncated, missing)
+  for (const [label, content] of [['empty', ''], ['truncated', 'abc123'], ['garbage with newline', 'x\n']]) {
+    fs.writeFileSync(secretPath, content);
+    r = await post('widerruf.php', { schritt: '1', ...W });
+    const healed = fs.readFileSync(secretPath, 'utf8').trim();
+    const tk = (r.text.match(/name="token" value="([^"]+)"/) || [])[1];
+    const s2 = await step2({ token: tk });
+    g.check(`secret.key ${label}: healed (64 hex, mode 0600), token from step 1 works in step 2`, r.status === 200 && /^[0-9a-f]{64}$/.test(healed) && (fs.statSync(secretPath).mode & 0o777) === 0o600 && s2.status === 200, `${r.status} ${s2.status} ${healed.slice(0, 10)}`);
+  }
+  g.check('no temporary key files left behind', fs.readdirSync(path.join(srv.back, 'data')).every((f) => !f.endsWith('.tmp')));
 }
 
 // ---------------------------------------------------------------- group: rate limit (default limits)
 
 async function groupRate() {
   const g = new Group('ratenbegrenzung');
-  const srv = await startPhp('b-rate', { dev: true, templates: 'pages', local: { withdrawal_token_min_age: 0, rate: { widerruf: { max: 2, window: 3600 } } } });
+  const srv = await startPhp('b-rate', { dev: true, templates: 'pages', local: { rate: { widerruf: { max: 2, window: 3600 } } } });
   const { post } = poster(srv, g);
   // Failures and bots do not use up the allowance
   for (let i = 0; i < 3; i++) await post('anfrage.php', { ...VALID, rolle: 'kaputt' });
@@ -558,7 +611,8 @@ async function groupRate() {
   g.check('hashes older than 1 h are deleted on any call (even GET → 405)', r.status === 405 && !('oldhash' in kept.hits) && !('olderhash' in kept.hits) && kept.hits.freshhash && JSON.stringify(kept.hits.mixed) === JSON.stringify([nowS - 100]), JSON.stringify(kept));
   fs.writeFileSync(file, JSON.stringify({ day, salt: 'b'.repeat(32), hits: { oldhash: [nowS - 7200] } }));
   r = await request({ port: srv.port, url: '/widerruf.php' });
-  g.check('when nothing is left the file (and its salt) is removed', r.status === 405 && !fs.existsSync(file));
+  g.check('when nothing is left the file is empty (no hash, no salt)', r.status === 405 && fs.existsSync(file) && fs.statSync(file).size === 0);
+  fs.rmSync(file);
   r = await request({ port: srv.port, url: '/anfrage.php' });
   g.check('cleanup does not create a file when there is none', r.status === 405 && !fs.existsSync(file));
   g.check('no stray PHP warnings or notices', unexpectedPhpErrors(srv) === '', unexpectedPhpErrors(srv));
@@ -569,7 +623,7 @@ async function groupRate() {
 
 async function groupLiveMail() {
   const g = new Group('mail()');
-  const srv = await startPhp('c-live', { dev: false, sendmail: 'capture', templates: 'pages', local: { rate: { anfrage: { max: 1000, window: 3600 }, widerruf: { max: 1000, window: 3600 } }, withdrawal_token_min_age: 0 } });
+  const srv = await startPhp('c-live', { dev: false, sendmail: 'capture', templates: 'pages', local: { rate: { anfrage: { max: 1000, window: 3600 }, widerruf: { max: 1000, window: 3600 } } } });
   const { post } = poster(srv, g);
   let r = await post('anfrage.php', { ...VALID, name: 'Jörg Müßler-Öztürk-Ünlüoğlu-Wolfeschlegelsteinhausenbergerdorff-Überlange Namen', nachricht: 'Grüße – Ölsäure 😀\r\n' + 'x'.repeat(1900) });
   g.check('live mode: enquiry → 303', r.status === 303);
@@ -623,7 +677,7 @@ async function groupLiveMail() {
 async function groupFailures() {
   const g = new Group('ausfaelle');
   // 1) mail() fails; no template pages available (emergency output)
-  const d = await startPhp('d-mailfail', { dev: false, sendmail: 'fail', templates: 'none', local: { withdrawal_token_min_age: 0 } });
+  const d = await startPhp('d-mailfail', { dev: false, sendmail: 'fail', templates: 'none', local: undefined });
   const pd = poster(d, g);
   let r = await pd.post('anfrage.php', VALID);
   g.check('mail failure → 500 with mail address (no silent loss)', r.status === 500 && r.text.includes(MAIL), `${r.status}`);
@@ -675,6 +729,94 @@ async function groupFailures() {
   r = await pa.post('anfrage.php', VALID, { Host: 'localhost.einfachchemie.de' });
   g.check('auto mode: lookalike host is not dev mode', r.status === 303 && captured(a).length === 2);
   g.check('no uncaught PHP errors (auto mode)', unexpectedPhpErrors(a) === '', unexpectedPhpErrors(a));
+  return g;
+}
+
+
+// ---------------------------------------------------------------- group: review fixes (atomic limits, caps, self-healing, fallbacks)
+
+async function groupReview() {
+  const g = new Group('nachpruefung');
+  const W = (i) => ({ name: `Person ${i}`, vertrag: `Kurs ${i}`, email: `person${i}@example.org` });
+
+  // 1) parallel requests: exactly the allowed number gets through (limits are counted atomically)
+  const par = await startPhp('i-parallel', { dev: true, templates: 'none', workers: 8 });
+  const pp = poster(par, g);
+  let rs = await Promise.all(Array.from({ length: 14 }, () => pp.post('anfrage.php', VALID)));
+  let codes = rs.map((r) => r.status).sort();
+  g.check('14 parallel enquiries: exactly 5 pass (303), 9 are refused (429)', codes.filter((c) => c === 303).length === 5 && codes.filter((c) => c === 429).length === 9, codes.join(','));
+  g.check('exactly 5 enquiry mails were written', mailCount(par) === 5, `${mailCount(par)}`);
+
+  // the secret file is empty: parallel step 1 calls must all end up with the same, valid key
+  const secretFile = path.join(par.back, 'data', 'secret.key');
+  fs.mkdirSync(path.dirname(secretFile), { recursive: true });
+  fs.writeFileSync(secretFile, '');
+  rs = await Promise.all(Array.from({ length: 12 }, (_, i) => pp.post('widerruf.php', { schritt: '1', ...W(i) })));
+  const secret = fs.readFileSync(secretFile, 'utf8').trim();
+  const tokens = rs.map((r, i) => ({ t: (r.text.match(/name="token" value="([^"]+)"/) || [])[1], i }));
+  const sig = (t, f) => { const [issued, h] = t.split('.'); return h === crypto.createHmac('sha256', secret).update(JSON.stringify(['widerruf-1', Number(issued), f.name, f.vertrag, f.email])).digest('hex'); };
+  g.check('12 parallel step-1 calls with an empty secret.key: all 200, one key, every token signed with it', rs.every((r) => r.status === 200) && /^[0-9a-f]{64}$/.test(secret) && tokens.every(({ t, i }) => t && sig(t, W(i))), `${rs.map((r) => r.status).join(',')} ${secret.slice(0, 8)}`);
+
+  // step 2 in parallel: exactly 10 withdrawals pass
+  rs = await Promise.all(tokens.map(({ t, i }) => pp.post('widerruf.php', { schritt: '2', ...W(i), token: t })));
+  codes = rs.map((r) => r.status).sort();
+  g.check('12 parallel withdrawals: exactly 10 pass (200), 2 are refused (429, mail address named)', codes.filter((c) => c === 200).length === 10 && codes.filter((c) => c === 429).length === 2 && rs.filter((r) => r.status === 429).every((r) => r.text.includes(MAIL) && /noch nicht gesendet/.test(r.text)), codes.join(','));
+  const toUs = (mailLog(par).match(/^To: kontakt@einfachchemie\.de$/gm) || []).length;
+  g.check('the business received exactly 5 enquiries + 10 withdrawals', toUs === 15, `${toUs}`);
+
+  // 2) confirmation caps: per recipient and in total; the withdrawal always reaches us
+  const caps = await startPhp('j-caps', { dev: true, templates: 'pages', local: { rate: { widerruf: { max: 1000, window: 3600 }, confirmation_total: { max: 5, window: 3600 } } } });
+  const pc = poster(caps, g);
+  const run = async (w) => {
+    const s1 = await pc.post('widerruf.php', { schritt: '1', ...w });
+    const tk = (s1.text.match(/name="token" value="([^"]+)"/) || [])[1];
+    const before = mailLog(caps).length;
+    const r2 = await pc.post('widerruf.php', { schritt: '2', ...w, token: tk });
+    const added = mailLog(caps).slice(before);
+    return { r2, toUs: /^To: kontakt@einfachchemie\.de$/m.test(added), toUser: new RegExp(`^To: ${w.email.toLowerCase().replace(/[.+]/g, '\\$&')}$`, 'im').test(added) };
+  };
+  const res = [];
+  for (let i = 0; i < 4; i++) res.push(await run({ name: 'Viel Mail', vertrag: 'Kurs A', email: i === 2 ? 'Viel.Mail@Example.org' : 'viel.mail@example.org' }));
+  g.check('per recipient: first 3 withdrawals get a confirmation (address compared case-insensitively)', res.slice(0, 3).every((x) => x.r2.status === 200 && x.toUs && x.toUser && /schicke ich dir per E-Mail/.test(x.r2.text)));
+  g.check('per recipient: the 4th reaches us (200) but gets no confirmation, and the page says so', res[3].r2.status === 200 && res[3].toUs && !res[3].toUser && /konnte nicht gesendet werden/.test(res[3].r2.text) && !/schicke ich dir per E-Mail/.test(res[3].r2.text) && /trotzdem bei uns angekommen/.test(res[3].r2.text));
+  const r5 = await run({ name: 'Zweite Person', vertrag: 'Kurs B', email: 'zwei@example.org' });
+  const r6 = await run({ name: 'Dritte Person', vertrag: 'Kurs C', email: 'drei@example.org' });
+  const r7 = await run({ name: 'Vierte Person', vertrag: 'Kurs D', email: 'vier@example.org' });
+  g.check('total cap (5 here): 5th confirmation still goes out', r5.toUser && r6.toUser, JSON.stringify([r5.toUser, r6.toUser]));
+  g.check('total cap reached: the withdrawal still reaches us, the confirmation is skipped', r7.r2.status === 200 && r7.toUs && !r7.toUser && /konnte nicht gesendet werden/.test(r7.r2.text));
+  const rl = fs.readFileSync(path.join(caps.back, 'data', 'ratelimit.json'), 'utf8');
+  g.check('the cap counters hold only hashes (no recipient address)', !/example|viel|mail/i.test(rl));
+  g.check('no stray PHP warnings or notices (caps)', unexpectedPhpErrors(caps) === '', unexpectedPhpErrors(caps));
+
+  // 3) the handler never leaves a visitor with an empty page
+  const broken = await startPhp('k-broken', { dev: false, sendmail: 'capture', templates: 'none', localRaw: "<?php throw new RuntimeException('boom');\n" });
+  const parse = await startPhp('l-parseerror', { dev: false, sendmail: 'capture', templates: 'none', breakLib: true });
+  const nomail = await startPhp('m-nomail', { dev: false, templates: 'none', ini: ['disable_functions=mail'] });
+  for (const [label, srv, expectLog] of [['exception in the handler', broken, /RuntimeException/], ['parse error in the backend', parse, /ParseError/], ['mail() not available', nomail, /mail\(\) is not available/]]) {
+    const pb = poster(srv, g);
+    const flows = [
+      ['anfrage.php', async () => pb.post('anfrage.php', VALID)],
+      ['widerruf.php', async () => {
+        const w = { name: 'A B', vertrag: 'Kurs', email: 'a@example.org' };
+        const s1 = await pb.post('widerruf.php', { schritt: '1', ...w });
+        if (s1.status !== 200) return s1;    // the broken servers already fail here
+        return pb.post('widerruf.php', { schritt: '2', ...w, token: (s1.text.match(/name="token" value="([^"]+)"/) || [])[1] });
+      }],
+    ];
+    for (const [file, flow] of flows) {
+      const r = await flow();
+      g.check(`${label}: ${file} → 500 with readable text and the mail address, never an empty page`, r.status === 500 && r.text.length > 20 && r.text.includes(MAIL), `${r.status} [${r.text.slice(0, 100)}]`);
+    }
+    g.check(`${label}: the cause is in the PHP log`, expectLog.test(phpErrors(srv)), phpErrors(srv).slice(0, 200));
+  }
+  // the fallback answer is plain text, so it works without any template
+  const rb = await poster(broken, g).post('anfrage.php', VALID);
+  g.check('fallback answer is text/plain UTF-8 and not cached', /^text\/plain; charset=utf-8/.test(rb.headers['content-type']) && /no-store/.test(rb.headers['cache-control']));
+  g.check('no mail was sent by the broken servers', captured(broken).length === 0 && captured(parse).length === 0);
+
+  // 4) formular.ts: the button is enabled on every pageshow, not only after bfcache restores
+  const ts = fs.readFileSync(path.join(REPO, 'site/src/scripts/formular.ts'), 'utf8');
+  g.check('formular.ts: pageshow re-enables the button regardless of e.persisted', /addEventListener\('pageshow',\s*\(\)\s*=>\s*\{\s*if \(taste\) taste\.disabled = false;/.test(ts) && !/e\.persisted/.test(ts));
   return g;
 }
 
@@ -731,6 +873,7 @@ function buildTree() {
   w('.well-known/acme-challenge/tok', 'abc');
   w('.well-known/security.txt', 'Contact: mailto:kontakt@einfachchemie.de');
   w('anfrage.php', '<?php // not executed in this test');
+  w('_private/bootstrap.php', '<?php // SECRET-BACKEND');
   fs.copyFileSync(path.join(REPO, 'site/public/.htaccess'), path.join(t, '.htaccess'));
   // A folder whose AllowOverride lacks Options: documents the 500 risk of "Options -Indexes"
   fs.mkdirSync(path.join(t, 'restricted'), { recursive: true });
@@ -773,6 +916,19 @@ async function groupApache() {
   g.check('/.well-known/acme-challenge/ stays reachable (Let’s Encrypt)', r.status === 200 && r.text === 'abc', `${r.status}`);
   r = await get('/.well-known/security.txt');
   g.check('/.well-known/ files reachable', r.status === 200);
+
+  // _private fallback folder of the backend is never served; no ETag so that HTML revalidates to 304
+  for (const p of ['/_private/bootstrap.php', '/_private/', '/_private']) {
+    r = await get(p);
+    g.check(`${p} → 403`, r.status === 403 && !r.text.includes('SECRET-BACKEND'), `${r.status}`);
+  }
+  for (const url of ['/', '/kontakt/', '/favicon.svg']) {
+    r = await get(url, { 'Accept-Encoding': 'gzip' });
+    g.check(`${url}: no ETag header (mod_deflate would break If-None-Match)`, !('etag' in r.headers), String(r.headers.etag));
+    const lm = r.headers['last-modified'];
+    const r2 = await get(url, { 'Accept-Encoding': 'gzip', 'If-Modified-Since': lm });
+    g.check(`${url}: a repeat request with If-Modified-Since gets 304`, !!lm && r2.status === 304, `${r2.status}`);
+  }
 
   // directory listing off
   r = await get('/nodir/');
@@ -866,7 +1022,7 @@ async function main() {
   console.log(`PHP ${v.stdout}, templates: ${PAGES ? PAGES : 'stubs'}`);
   const repoBefore = spawnSync('git', ['-C', REPO, 'status', '--porcelain', '--', 'backend'], { encoding: 'utf8' }).stdout;
 
-  const groups = await Promise.all([groupEnquiry(), groupRate(), groupLiveMail(), groupFailures(), groupApache()].map((p) => p.catch((e) => { const g = new Group('abbruch'); g.check('group crashed: ' + (e && e.stack || e), false); return g; })));
+  const groups = await Promise.all([groupEnquiry(), groupRate(), groupLiveMail(), groupFailures(), groupReview(), groupApache()].map((p) => p.catch((e) => { const g = new Group('abbruch'); g.check('group crashed: ' + (e && e.stack || e), false); return g; })));
 
   const repoAfter = spawnSync('git', ['-C', REPO, 'status', '--porcelain', '--', 'backend'], { encoding: 'utf8' }).stdout;
   const sideEffects = new Group('repo');
