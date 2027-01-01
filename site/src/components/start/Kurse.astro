@@ -89,7 +89,7 @@ const einheitKurz = { wochengruppe: 'pro Termin', crashkurs: 'Festpreis', osterk
             </div>
             <ul role="list" class="gruppe__angebote">
               {g.angebote.map(angebot).map((a) => (
-                <li><span>{a.name}</span><span class="zahl"><strong>{euro(a.preis)}</strong> <span class="klein">{einheitKurz[a.id]}</span></span></li>
+                <li><span>{(a.id === 'crashkurs' && g.crashkurs_titel) || a.name}</span><span class="zahl"><strong>{euro(a.preis)}</strong> <span class="klein">{einheitKurz[a.id]}</span></span></li>
               ))}
             </ul>
           </li>
@@ -102,7 +102,7 @@ const einheitKurz = { wochengruppe: 'pro Termin', crashkurs: 'Festpreis', osterk
         <h3>Wo wir uns treffen</h3>
         <ul role="list">
           <li><strong>Online:</strong> per Link im Browser, ohne Anmeldung. Ich zeichne live auf dem Grafiktablett.</li>
-          <li><strong>In Frankfurt:</strong> für Gruppen ab etwa 6{NBSP}Personen.</li>
+          <li><strong>In Frankfurt:</strong> für Gruppen ab etwa {angaben.frankfurt_ab}{NBSP}Personen.</li>
           <li><strong>Bei dir zu Hause:</strong> bei Einzelstunden {angaben.hausbesuch}.</li>
         </ul>
       </div>

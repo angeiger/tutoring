@@ -30,6 +30,7 @@ const gruppe = z.object({
   pfad: z.string(),
   linktext: z.string(),
   satz: z.string(),
+  crashkurs_titel: z.string().optional(),
   angebote: z.array(z.enum(['osterkurs', 'wochengruppe', 'crashkurs', 'einzelstunde'])),
 });
 
@@ -47,6 +48,7 @@ const kurseSchema = z.object({
 const angabenSchema = z.object({
   kontakt: z.object({ email: z.string() }),
   anschrift: z.array(z.string()),
+  frankfurt_ab: z.number(),
   hausbesuch: z.string(),
   termine_offen: z.string(),
   abitur_chemie: z.string(),
