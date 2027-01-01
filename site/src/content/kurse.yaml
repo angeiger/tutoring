@@ -59,7 +59,7 @@ gruppen:
     kurz: Grund- und Leistungskurs, Hessen
     pfad: /chemie-abitur-hessen/
     linktext: Zur Abiturvorbereitung in Hessen
-    satz: Gleichgewichte, Redox, Naturstoffe. Wir üben, bis du weißt, was eine Aufgabe von dir will.
+    satz: Gleichgewichte, Redox, Naturstoffe. Wir üben, zu erkennen, was eine Aufgabe von dir will.
     angebote: [osterkurs, wochengruppe, einzelstunde]
   - id: pharmazie
     rolle: pharmazie
@@ -67,7 +67,7 @@ gruppen:
     kurz: Chemie im Grundstudium
     pfad: /chemie-nachhilfe-pharmazie/
     linktext: Zur Chemie-Nachhilfe für Pharmazie
-    satz: Viel Chemie in kurzer Zeit. Wir sortieren den Stoff und rechnen, bis es sitzt.
+    satz: Viel Chemie in kurzer Zeit. Wir sortieren den Stoff und rechnen typische Aufgaben.
     angebote: [wochengruppe, crashkurs, einzelstunde]
   - id: medizin
     rolle: medizin

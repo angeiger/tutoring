@@ -48,7 +48,7 @@ const bindungen: [number, number, 1 | 2, (1 | -1 | 0)?][] = [
   jsonld={jsonld}
 >
   <ThemaKopf krume={krume} titel="Chemie-Nachhilfe für Pharmazie" knopf="Kostenlos ausprobieren">
-    Im Grundstudium kommen allgemeine, analytische und organische Chemie dicht hintereinander. Wir bringen Ordnung hinein und rechnen so lange, bis du jeden Schritt begründen kannst.
+    Im Grundstudium kommen allgemeine, analytische und organische Chemie dicht hintereinander. Wir bringen Ordnung hinein und begründen beim Rechnen jeden Schritt.
     <figure slot="zeichen" class="molekuel">
       <Struktur atome={atome} bindungen={bindungen} beschreibung="Skelettformel des Acetylsalicylat-Ions: Benzolring mit Carboxylatgruppe und dazu ortho-ständiger Acetoxygruppe" />
       <figcaption class="klein">So liegt Acetylsalicylsäure im Blut fast vollständig vor: als Anion. Warum, steht unten.</figcaption>
@@ -66,8 +66,8 @@ const bindungen: [number, number, 1 | 2, (1 | -1 | 0)?][] = [
     <Abschnitt titel="Wo es in Pharmazie oft hakt">
       <ol class="stolper">
         <li>
-          <h3>pH und pK<sub>S</sub> verschwimmen</h3>
-          <p>Der pK<sub>S</sub> gehört zum Stoff, der pH zur Lösung. Erst der Vergleich sagt dir, ob ein Molekül geladen ist. Liegt der pH über dem pK<sub>S</sub>, überwiegt die deprotonierte Form.</p>
+          <h3>pH und p<i>K</i><sub>S</sub> verschwimmen</h3>
+          <p>Der p<i>K</i><sub>S</sub> gehört zum Stoff, der pH zur Lösung. Erst der Vergleich sagt dir, ob ein Molekül geladen ist. Liegt der pH über dem p<i>K</i><sub>S</sub>, überwiegt die deprotonierte Form.</p>
         </li>
         <li>
           <h3>Bei Aminen dreht sich alles um</h3>
@@ -82,10 +82,10 @@ const bindungen: [number, number, 1 | 2, (1 | -1 | 0)?][] = [
 
     <Beispiel titel="Durchgerechnet: Wann ist Acetylsalicylsäure geladen?">
       <Fragment slot="aufgabe">
-        <p>Acetylsalicylsäure hat einen pK<sub>S</sub> von 3,5. Welcher Anteil ist bei pH&nbsp;1,5 ionisiert, etwa im Magen, und welcher bei pH&nbsp;7,4, also im Blut?</p>
+        <p>Acetylsalicylsäure hat einen p<i>K</i><sub>S</sub> von 3,5. Welcher Anteil ist bei pH&nbsp;1,5 ionisiert, etwa im Magen, und welcher bei pH&nbsp;7,4, also im Blut?</p>
         <p>HA&nbsp;+&nbsp;<Formel f="H2O" /><Pfeil art="gleichgewicht" /><Formel f="A^-" />&nbsp;+&nbsp;<Formel f="H3O^+" /></p>
       </Fragment>
-      <p slot="idee">Der Abstand zwischen pH und pK<sub>S</sub> liefert das Verhältnis der beiden Formen. Aus dem Verhältnis wird im zweiten Schritt der Anteil.</p>
+      <p slot="idee">Der Abstand zwischen pH und p<i>K</i><sub>S</sub> liefert das Verhältnis der beiden Formen. Aus dem Verhältnis wird im zweiten Schritt der Anteil.</p>
       <Schritt>
         <math slot="rechnung" display="block"><mi mathvariant="normal">pH</mi><mo>=</mo><PKs /><mo>+</mo><mi mathvariant="normal">lg</mi><mspace width="0.15em"></mspace><mfrac><mrow><mi>c</mi><mo>(</mo><msup><mtext>A</mtext><mo>−</mo></msup><mo>)</mo></mrow><mrow><mi>c</mi><mo>(</mo><mtext>HA</mtext><mo>)</mo></mrow></mfrac></math>
         <p>Henderson-Hasselbalch-Gleichung. Beide Konzentrationen stehen in mol/L, die Einheit kürzt sich.</p>
@@ -103,7 +103,7 @@ const bindungen: [number, number, 1 | 2, (1 | -1 | 0)?][] = [
           <math display="block"><mi>q</mi><mo>=</mo><msup><mn>10</mn><mrow><mn>1,5</mn><mo>−</mo><mn>3,5</mn></mrow></msup><mo>=</mo><mn>0,01</mn></math>
           <span class="ergebnis"><math displaystyle="true"><mi>α</mi><mo>=</mo><mfrac><mn>0,01</mn><mn>1,01</mn></mfrac><mo>≈</mo><mn>1</mn><mspace width="0.2em"></mspace><mo>%</mo></math></span>
         </Fragment>
-        <p>pH&nbsp;1,5 liegt zwei Einheiten unter dem pK<sub>S</sub>. Fast alles ist ungeladen.</p>
+        <p>pH&nbsp;1,5 liegt zwei Einheiten unter dem p<i>K</i><sub>S</sub>. Fast alles ist ungeladen.</p>
       </Schritt>
       <Schritt>
         <Fragment slot="rechnung">
@@ -125,12 +125,12 @@ const bindungen: [number, number, 1 | 2, (1 | -1 | 0)?][] = [
         kurven={[{ punkte: kurve }]} lote={[PKS]}
         marken={[
           { x: 1.5, y: ionisiert(1.5), text: '1 %', dy: -12, anker: 'middle' },
-          { x: PKS, y: 50, text: 'pH = pK<tspan dy="3" font-size="10">S</tspan><tspan dy="-3">: 50 %</tspan>', dx: 12, dy: 5 },
+          { x: PKS, y: 50, text: 'pH = p<tspan font-style="italic">K</tspan><tspan dy="3" font-size="10">S</tspan><tspan dy="-3">: 50 %</tspan>', dx: 12, dy: 5 },
           { x: 7.4, y: ionisiert(7.4), text: '99,99 %', dy: 22, anker: 'middle' },
         ]}
       >
-        <p>Zum Merken: Bei pH&nbsp;=&nbsp;pK<sub>S</sub> liegt genau die Hälfte ionisiert vor. Eine Einheit darüber sind es 91&nbsp;%, zwei Einheiten darüber 99&nbsp;%.</p>
-        <p>Die Kurve sieht für jede einprotonige Säure gleich aus. Nur der pK<sub>S</sub> schiebt sie nach links oder rechts.</p>
+        <p>Zum Merken: Bei pH&nbsp;=&nbsp;p<i>K</i><sub>S</sub> liegt genau die Hälfte ionisiert vor. Eine Einheit darüber sind es 91&nbsp;%, zwei Einheiten darüber 99&nbsp;%.</p>
+        <p>Die Kurve sieht für jede einprotonige Säure gleich aus. Nur der p<i>K</i><sub>S</sub> schiebt sie nach links oder rechts.</p>
       </Diagramm>
     </Abschnitt>
 

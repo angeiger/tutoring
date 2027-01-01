@@ -13,6 +13,18 @@ Was beim Bauen entschieden wurde, mit je einer Begründung. Oben steht, was Andr
 | Genaue Tage des Osterkurses | nur der Zeitraum der Osterferien | `kurse.yaml` → `osterkurs.termin` | nein |
 | Telefonnummer im Impressum | weggelassen, zweiter Kontaktweg ist das Formular | Impressum | nein |
 
+## Vorschläge zu Sätzen aus deinem Protokoll
+
+Diese Sätze stehen wortgleich aus dem Protokoll auf der Seite. Die Fachprüfung hält sie für vertretbar, aber missverständlich. Du entscheidest.
+
+| Auf der Seite | Warum | Vorschlag |
+|---|---|---|
+| „Sie binden nicht, schirmen aber ab: Die Außenelektronen spüren nur rund die Hälfte der Kernladung.“ | Zwei 1s-Elektronen schirmen höchstens 2 von 6 Ladungen ab. Den Rest machen die Außenelektronen untereinander. | „Sie binden nicht, schirmen aber die Kernladung ab. Weil sich auch die Außenelektronen gegenseitig abschirmen, spürt jedes von ihnen nur rund die Hälfte.“ |
+| „sechs Elektronen, die allen gehören: Benzol“ | Benzol hat insgesamt 42 Elektronen. | „sechs π-Elektronen, die allen gehören: Benzol“ |
+| „Dein Cursor ist jetzt eine Ladung.“ | Nur eine positive Ladung zieht die Wolke an. | „Dein Cursor ist jetzt eine positive Ladung.“ |
+
+Die ersten beiden stehen in `site/src/content/atom.yaml`, der dritte in `site/src/components/Reise.astro`.
+
 ## Arbeitsweise
 
 - **Bis zu 5 Subagenten statt zwei.** Ausdrückliche Anweisung von Andreas vom 01.01.2027, geht dem Protokoll vor.

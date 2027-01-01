@@ -14,8 +14,8 @@
 - frage: Findet der Unterricht online oder vor Ort statt?
   antwort: >-
     Beides geht. Online kommst du per Link dazu, im Browser und ohne Anmeldung.
-    Ich zeichne dabei live auf dem Grafiktablett. In Frankfurt treffen wir uns, wenn die Gruppe
-    etwa {frankfurt_ab} Personen hat.
+    Ich zeichne dabei live auf dem Grafiktablett. In Frankfurt treffen wir uns in Gruppen
+    ab etwa {frankfurt_ab} Personen.
 
 - frage: Was kostet das?
   antwort: >-

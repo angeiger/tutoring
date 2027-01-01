@@ -35,7 +35,7 @@ const reihe = (f: (s: number) => number) => Array.from({ length: 97 }, (_, i): [
   jsonld={jsonld}
 >
   <ThemaKopf krume={krume} titel="Chemie für Medizin: Crashkurs für die Vorklinik" knopf="Probestunde sichern">
-    Du willst Medizin machen, und zwischen dir und dem nächsten Semester steht eine Chemieklausur. In zwei Tagen gehen wir durch, was du dafür brauchst, mit Beispielen aus dem Körper.
+    Du studierst Medizin, und zwischen dir und dem nächsten Semester steht eine Chemieklausur. In zwei Tagen gehen wir durch, was du dafür brauchst, mit Beispielen aus dem Körper.
     <div slot="zeichen" class="blut">
       <p class="blut__zeile"><Formel f="CO2" /> + <Formel f="H2O" /></p>
       <p class="blut__zeile"><Pfeil art="gleichgewicht" /><Formel f="HCO3^-" /> + <Formel f="H^+" /></p>
@@ -53,7 +53,7 @@ const reihe = (f: (s: number) => number) => Array.from({ length: 97 }, (_, i): [
 
     <Beispiel titel="Durchgerechnet: Warum Blut pH 7,40 hat">
       <Fragment slot="aufgabe">
-        <p>Im arteriellen Blut sind 24&nbsp;mmol/L Hydrogencarbonat gelöst, der CO<sub>2</sub>-Partialdruck beträgt 40&nbsp;mmHg. Der pK<sub>S</sub> des Systems ist 6,1, die Löslichkeit von CO<sub>2</sub> 0,03&nbsp;mmol/(L·mmHg). Welcher pH stellt sich ein?</p>
+        <p>Im arteriellen Blut sind 24&nbsp;mmol/L Hydrogencarbonat gelöst, der CO<sub>2</sub>-Partialdruck beträgt 40&nbsp;mmHg. Der scheinbare p<i>K</i><sub>S</sub> des Systems bei 37&nbsp;°C ist 6,1, die Löslichkeit von CO<sub>2</sub> 0,03&nbsp;mmol/(L·mmHg). Welcher pH stellt sich ein?</p>
       </Fragment>
       <p slot="idee">Ein Puffer fragt nur nach dem Verhältnis von Base zu Säure. Also bringen wir beide auf dieselbe Einheit und teilen.</p>
       <Schritt>
@@ -76,7 +76,7 @@ const reihe = (f: (s: number) => number) => Array.from({ length: 97 }, (_, i): [
         <p>Henderson-Hasselbalch. 7,40 liegt mitten im Normalbereich von 7,35 bis 7,45.</p>
       </Schritt>
       <Fragment slot="kern">
-        <p>Es zählt das Verhältnis 20&nbsp;zu&nbsp;1, nicht die einzelne Zahl. Sinken Hydrogencarbonat und CO<sub>2</sub> beide auf die Hälfte, bleibt der pH bei 7,40. So kann die Atmung eine Stoffwechselstörung teilweise ausgleichen.</p>
+        <p>Für den pH zählt nur das Verhältnis 20&nbsp;zu&nbsp;1. Wie viel Säure der Puffer noch abfängt, hängt dagegen von den Mengen ab. Sinken Hydrogencarbonat und CO<sub>2</sub> beide auf die Hälfte, bleibt der pH bei 7,40. So kann die Atmung eine Stoffwechselstörung teilweise ausgleichen.</p>
       </Fragment>
     </Beispiel>
 
@@ -94,7 +94,7 @@ const reihe = (f: (s: number) => number) => Array.from({ length: 97 }, (_, i): [
           { x: 12, y: zu(12), text: '6,06', dy: -12, anker: 'end', dx: 5, zweite: true },
         ]}
       >
-        <p>Ein Puffer wirkt am besten nahe seinem pK<sub>S</sub>. Blut liegt 1,3 Einheiten darüber, das wäre eigentlich ungünstig. Der Trick: Das entstehende CO<sub>2</sub> verlässt den Körper über die Lunge.</p>
+        <p>Ein Puffer wirkt am besten nahe seinem p<i>K</i><sub>S</sub>. Blut liegt 1,3 Einheiten darüber, das wäre eigentlich ungünstig. Der Trick: Das entstehende CO<sub>2</sub> verlässt den Körper über die Lunge.</p>
         <p class="klein">Gerechnet nur für den Hydrogencarbonat-Puffer bei konstantem CO<sub>2</sub>-Druck beziehungsweise im geschlossenen Gefäß. Im Blut puffern auch Hämoglobin und andere Proteine mit.</p>
       </Diagramm>
     </Abschnitt>

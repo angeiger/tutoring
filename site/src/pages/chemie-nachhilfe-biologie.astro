@@ -92,15 +92,15 @@ const bindungen: [number, number, 1 | 2, (1 | -1 | 0)?][] = [[0, 1, 1], [1, 2, 1
     </Abschnitt>
 
     <Beispiel titel="Durchgerechnet: der isoelektrische Punkt von Glycin">
-      <p slot="aufgabe">Glycin hat zwei Säurekonstanten: pK<sub>S1</sub>&nbsp;=&nbsp;2,34 und pK<sub>S2</sub>&nbsp;=&nbsp;9,60. Bei welchem pH ist es im Mittel ungeladen?</p>
-      <p slot="idee">Gesucht ist der pH, bei dem genauso viele Moleküle positiv wie negativ geladen sind. Er liegt genau in der Mitte zwischen den beiden pK<sub>S</sub>-Werten.</p>
+      <p slot="aufgabe">Glycin hat zwei Säurekonstanten: p<i>K</i><sub>S1</sub>&nbsp;=&nbsp;2,34 und p<i>K</i><sub>S2</sub>&nbsp;=&nbsp;9,60. Bei welchem pH ist es im Mittel ungeladen?</p>
+      <p slot="idee">Gesucht ist der pH, bei dem genauso viele Moleküle positiv wie negativ geladen sind. Er liegt genau in der Mitte zwischen den beiden p<i>K</i><sub>S</sub>-Werten.</p>
       <Schritt>
         <div slot="rechnung" class="formen">
           <p><Formel f="H3N^+–CH2–COOH" /><span>+1</span></p>
           <p><Formel f="H3N^+–CH2–COO^-" /><span>0</span></p>
           <p><Formel f="H2N–CH2–COO^-" /><span>−1</span></p>
         </div>
-        <p>Erst die Formen nach steigendem pH ordnen und die Ladung zählen. Zuerst gibt die Carboxygruppe ihr Proton ab (pK<sub>S1</sub>), dann die Ammoniumgruppe (pK<sub>S2</sub>).</p>
+        <p>Erst die Formen nach steigendem pH ordnen und die Ladung zählen. Zuerst gibt die Carboxygruppe ihr Proton ab (p<i>K</i><sub>S1</sub>), dann die Ammoniumgruppe (p<i>K</i><sub>S2</sub>).</p>
       </Schritt>
       <Schritt>
         <math slot="rechnung" display="block"><msub><mi>K</mi><mrow><mi mathvariant="normal">S</mi><mn>1</mn></mrow></msub><mo>·</mo><msub><mi>K</mi><mrow><mi mathvariant="normal">S</mi><mn>2</mn></mrow></msub><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup><mo>(</mo><msup><mtext>H</mtext><mo>+</mo></msup><mo>)</mo><mo>·</mo><mfrac><mrow><mi>c</mi><mo>(</mo><mtext>Anion</mtext><mo>)</mo></mrow><mrow><mi>c</mi><mo>(</mo><mtext>Kation</mtext><mo>)</mo></mrow></mfrac></math>
@@ -119,7 +119,7 @@ const bindungen: [number, number, 1 | 2, (1 | -1 | 0)?][] = [[0, 1, 1], [1, 2, 1
       </Schritt>
       <Fragment slot="kern">
         <p>„Ungeladen“ heißt hier nicht „ohne Ladungen“. Bei pH&nbsp;5,97 liegen 99,95&nbsp;% als Zwitterion vor. Im elektrischen Feld wandert Glycin dann im Mittel weder zum Plus- noch zum Minuspol. Bei Proteinen nutzt das die isoelektrische Fokussierung.</p>
-        <p>Hat die Seitenkette selbst einen pK<sub>S</sub>, nimmst du nicht alle Werte, sondern die zwei links und rechts der neutralen Form.</p>
+        <p>Hat die Seitenkette selbst einen p<i>K</i><sub>S</sub>, nimmst du nicht alle Werte, sondern die zwei links und rechts der neutralen Form.</p>
       </Fragment>
     </Beispiel>
 
@@ -131,13 +131,13 @@ const bindungen: [number, number, 1 | 2, (1 | -1 | 0)?][] = [[0, 1, 1], [1, 2, 1
         xName="pH" yName="mittlere Ladung"
         kurven={[{ punkte: kurve }]}
         marken={[
-          { x: PK1, y: ladung(PK1), text: 'pK<tspan dy="3" font-size="10">S1</tspan><tspan dy="-3"> = 2,34</tspan>', dx: 12, dy: 4 },
+          { x: PK1, y: ladung(PK1), text: 'p<tspan font-style="italic">K</tspan><tspan dy="3" font-size="10">S1</tspan><tspan dy="-3"> = 2,34</tspan>', dx: 12, dy: 4 },
           { x: PI, y: 0, text: 'pI = 5,97', dy: -14, anker: 'middle' },
-          { x: PK2, y: ladung(PK2), text: 'pK<tspan dy="3" font-size="10">S2</tspan><tspan dy="-3"> = 9,60</tspan>', dx: -12, dy: 6, anker: 'end' },
+          { x: PK2, y: ladung(PK2), text: 'p<tspan font-style="italic">K</tspan><tspan dy="3" font-size="10">S2</tspan><tspan dy="-3"> = 9,60</tspan>', dx: -12, dy: 6, anker: 'end' },
         ]}
       >
         <p>Rund um den isoelektrischen Punkt ist die Kurve fast waagerecht. Zwischen pH&nbsp;4 und 8 trägt Glycin im Mittel so gut wie keine Nettoladung.</p>
-        <p>An den beiden pK<sub>S</sub>-Werten ist die Ladung ±0,5: Dort liegen jeweils zwei Formen zu gleichen Teilen vor.</p>
+        <p>An den beiden p<i>K</i><sub>S</sub>-Werten ist die Ladung ±0,5: Dort liegen jeweils zwei Formen zu gleichen Teilen vor.</p>
       </Diagramm>
     </Abschnitt>
 
@@ -165,7 +165,7 @@ const bindungen: [number, number, 1 | 2, (1 | -1 | 0)?][] = [[0, 1, 1], [1, 2, 1
     </Abschnitt>
 
     <AnfragePlatz gruppe="biologie" titel="Welche Reaktion verstehst du nicht?">
-      <p>Schreib sie in die Anfrage, dann bereite ich mich darauf vor. Die erste Probestunde ist kostenlos und online.</p>
+      <p>Schreib sie in die Anfrage, dann bereite ich mich darauf vor. Die Probestunde ist kostenlos und online.</p>
     </AnfragePlatz>
 
     <Weiter links={[
