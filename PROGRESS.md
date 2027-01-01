@@ -5,22 +5,16 @@
 ## Erledigt
 - Paket 0: Umgebung, Branch `website-v2`, Regeln angeglichen, Astro-Gerüst, `scripts/build`, Livesperre
 - Paket 1: Startseite, vier Themenseiten, Rechtsseiten, Anfrage und Widerruf mit PHP, JSON-LD, Icons, Vorschaubild
-- Fachprüfung: nichts falsch, Korrekturen eingearbeitet, `docs/ABNAHME.md` geschrieben
-- Paket 3: Energiekurve mit zwei Wegen
-
-- `scripts/pruefen` (Gate): 12 Prüfungen, erkennt alle 54 absichtlich eingebauten Fehler
-- Zwei unabhängige Reviews: Live-Szene (17 Befunde, alle eingearbeitet, `scripts/test-szene.mjs` mit 34 Prüfungen grün) und Serverteil (Befunde siehe unten)
-
-## Läuft gerade
-- Paket 2: Blender rendert die Standbilder (`blender/bauen.sh bilder <namen>`), fertig ist, was in `site/src/assets/3d/` liegt: je Ebene `-quer.png` und `-hoch.png`, dazu `og-hintergrund.png`
-- Serverteil: Review-Befunde 1–6, 8, 9, 13–16 werden eingearbeitet, Test `scripts/test-formular.mjs`
+- Paket 2: Orbitale berechnet und geprüft, `atom.glb`, sieben Standbilder quer und hoch
+- Paket 3: Energiekurve mit zwei Wegen, Feinschliff
+- Fachprüfung und zwei unabhängige Reviews (Serverteil, Live-Szene), alle Befunde eingearbeitet oder in `docs/ENTSCHEIDUNGEN.md`
+- **Gate A bestanden** (1.1.2027): `scripts/pruefen` ohne Fehler, Lighthouse mobil 100/100/100/100 auf den fünf Inhaltsseiten, `scripts/test-formular.mjs` 725 Prüfungen. Pull Request 1 (Draft) von `website-v2` nach `main`
 
 ## Nächster Schritt
-1. Serverteil prüfen und committen, Standbilder ansehen und committen, `node scripts/icons.mjs` neu (nimmt `og-hintergrund.png`)
-2. `scripts/build`, `scripts/pruefen` ganz, Lighthouse auf ruhigem Rechner, `docs/ABNAHME.md` gegenlesen
-3. Gate A, `website-v2` pushen, Pull Request 1 als Draft nach `main`
-4. Branch `website-v2-3d` von `website-v2`: die noch uncommitteten Dateien der Live-Szene (`site/src/scene`, `components/Reise.astro`, `scripts/reise.ts`, `styles/reise.css`, `scripts/test-szene.mjs`) committen, in `index.astro` ersetzt `<Reise />` dann `<Hero /><Atom />`
-5. Gate B mit `scripts/pruefen` und `scripts/test-szene.mjs`, acht Zustände in A und B bei drei Größen ansehen, Pull Request 2 mit Basis `website-v2`
+1. Branch `website-v2-3d` von `website-v2`: Dateien der Live-Szene (`site/src/scene`, `components/Reise.astro`, `scripts/reise.ts`, `styles/reise.css`, `scripts/test-szene.mjs`) committen, in `index.astro` ersetzt `<Reise />` dann `<Hero /><Atom />`
+2. Gate B mit `scripts/pruefen` und `scripts/test-szene.mjs`, acht Zustände in A und B bei drei Größen ansehen
+3. Pull Request 2 mit Basis `website-v2`, dann Abschlussmeldung an Andreas
 
 ## Bekannte Probleme
 - Bildrate der Szene ist in der VM nicht messbar (keine Grafikkarte)
+- Nicht hier prüfbar: echter Mailversand, PHP-Version und `open_basedir` bei netcup, Safari, Firefox, echte Geräte

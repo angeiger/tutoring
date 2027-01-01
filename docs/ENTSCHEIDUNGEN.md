@@ -68,6 +68,9 @@ Die ersten beiden stehen in `site/src/content/atom.yaml`, der dritte in `site/sr
 ## Gestaltung und Chemie
 
 - **π-Wolke mit 65 % der Dichte**, alle anderen Orbitale mit 90 %: Bei 90 % verschmilzt der Ring zu einer geschlossenen Linse, die Mitte wäre nicht mehr zu sehen.
+- **Länge der 2p-Keulen:** Die Rechnung ergibt 1,54 Å, das Protokoll nennt 1,52 Å. Das liegt innerhalb der erlaubten 3 %, gezeigt wird der berechnete Wert. Die Keulen sind dicker als im Lehrbuch, weil dort meist schlanker gezeichnet wird.
+- **Gelb steht für zwei Dinge:** für das negative Vorzeichen der Orbitale und, etwas dunkler, für die Protonen im Kern. Türkis und Gelb kommen aus dem Protokoll, der Kern ist immer einzeln zu sehen.
+- **Helligkeit im 2s-Schnitt:** folgt der Dichte, innen und außen aber getrennt skaliert. In Wirklichkeit ist sie innen viel höher.
 - **Protonen in gedämpftem Gelb** (`#D4944C`): unterscheidbar von der hellen Farbe der negativen Orbitalphase.
 - **Hero-Bilder stammen aus der Live-Szene**, nicht aus Blender: So blendet das Standbild ohne Sprung in die bewegte Wolke über.
 - **Hülle als Kugel mit 1,70 Å** (Van-der-Waals-Radius von Kohlenstoff): etabliertes Maß für die Atomgröße und umschließt alle gezeigten Orbitale.
