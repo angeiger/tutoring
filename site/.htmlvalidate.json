@@ -1,0 +1,8 @@
+{
+  "root": true,
+  "extends": ["html-validate:recommended"],
+  "elements": ["html5"],
+  "rules": {
+    "no-redundant-role": ["error", { "exclude": ["list"] }]
+  }
+}
