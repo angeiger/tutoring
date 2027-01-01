@@ -1,0 +1,1 @@
+var e=document.querySelector(`[data-kurven]`);if(e&&!CSS.supports(`animation-timeline: view()`)){e.classList.add(`wartet`);let t=new IntersectionObserver(n=>{n.some(e=>e.isIntersecting)&&(e.classList.replace(`wartet`,`laeuft`),t.disconnect())},{threshold:.35});t.observe(e)}

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://einfachchemie.de/sitemap-index.xml

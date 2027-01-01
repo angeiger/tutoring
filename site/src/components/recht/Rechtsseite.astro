@@ -1,0 +1,101 @@
+---
+/** Frame for the legal pages: dark header, optional table of contents, running text on paper. */
+import Seite from '../../layouts/Seite.astro';
+import { stand } from './stand';
+
+interface Props {
+  titel: string;
+  beschreibung: string;
+  pfad: string;
+  ueberschrift: string;
+  vorspann: string;
+  /** Entries of the table of contents. Every id must exist on the page. */
+  inhalt?: { id: string; text: string }[];
+}
+const { titel, beschreibung, pfad, ueberschrift, vorspann, inhalt = [] } = Astro.props;
+---
+<Seite titel={titel} beschreibung={beschreibung} pfad={pfad}>
+  <header class="titel dunkel" data-grund="dunkel">
+    <div class="breite">
+      <h1>{ueberschrift}</h1>
+      <p class="vorspann">{vorspann}</p>
+      <p class="klein">Stand: <time datetime={stand.iso}>{stand.text}</time></p>
+    </div>
+  </header>
+  <div class="papier" data-grund="papier">
+    <div class:list={['breite', 'raster', { 'raster--verzeichnis': inhalt.length > 0 }]}>
+      {inhalt.length > 0 && (
+        <nav class="verzeichnis" aria-labelledby="verzeichnis-titel">
+          <p id="verzeichnis-titel" class="verzeichnis__titel">Auf dieser Seite</p>
+          <ol role="list">{inhalt.map((e) => <li><a href={`#${e.id}`}>{e.text}</a></li>)}</ol>
+        </nav>
+      )}
+      <div class="prosa text"><slot /></div>
+    </div>
+  </div>
+</Seite>
+
+<style>
+  .titel {
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem);
+  }
+  /* Single long words have to fit on a 360 px phone. */
+  h1 {
+    font-size: clamp(1.6rem, 0.75rem + 4.4vw, 4rem);
+    line-height: 1.05;
+  }
+  .vorspann {
+    margin-top: 1.25rem;
+  }
+  .titel .klein {
+    margin-top: 1.25rem;
+  }
+  .raster {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: clamp(2.5rem, 6vw, 5rem) var(--luft);
+  }
+  .text {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .verzeichnis {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--linie);
+  }
+  .verzeichnis__titel {
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+  }
+  .verzeichnis a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  @media (min-width: 64rem) {
+    .raster--verzeichnis {
+      grid-template-columns: 17rem minmax(0, 41rem);
+      gap: clamp(3rem, 7vw, 7rem);
+      align-items: start;
+    }
+    .verzeichnis {
+      position: sticky;
+      top: calc(var(--kopf) + 1.5rem);
+      max-height: calc(100vh - var(--kopf) - 3rem);
+      padding-bottom: 0;
+      border-bottom: 0;
+      overflow-y: auto;
+    }
+    .verzeichnis a {
+      min-height: 2.25rem;
+    }
+  }
+  .text > :global(:first-child) {
+    margin-top: 0;
+  }
+  .text :global(a:not(.knopf)) {
+    overflow-wrap: anywhere;
+  }
+</style>

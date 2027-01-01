@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Acceptance gate for the built site. Usage: scripts/pruefen --help
+# Not part of the deployment: Plesk never runs it. Needs site/node_modules (npm ci in site/).
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+# shellcheck source=scripts/env.sh
+. scripts/env.sh
+[ -d site/node_modules/playwright ] || { echo "site/node_modules fehlt: cd site && npm ci" >&2; exit 2; }
+exec node scripts/gate/pruefen.mjs "$@"

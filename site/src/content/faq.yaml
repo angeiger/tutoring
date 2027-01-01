@@ -1,0 +1,53 @@
+# Häufige Fragen auf der Startseite. Reihenfolge = Reihenfolge auf der Seite.
+# Zahlen, die in kurse.yaml oder angaben.yaml stehen, nie hier eintippen, sondern als Platzhalter:
+#   {einzelstunde} {zu_zweit} {kleingruppe} {wochengruppe} {crashkurs} {osterkurs}   Preise mit €
+#   {gruppe_personen} {crashkurs_personen} {osterkurs_personen}                      Gruppengrößen
+#   {kleingruppe_ab} {crashkurs_ab} {osterkurs_ab}                                   Mindestgrößen
+#   {absage_stunden} {absage_tage} {hausbesuch}                                      aus angaben.yaml
+# Ein unbekannter Platzhalter bricht den Build ab. Optional je Eintrag: link mit href und text.
+
+- frage: Wie groß sind die Gruppen?
+  antwort: >-
+    Klein. Eine Kleingruppe hat {gruppe_personen} Personen, der Osterkurs {osterkurs_personen},
+    der Crashkurs {crashkurs_personen}. So kannst du jederzeit nachfragen.
+
+- frage: Findet der Unterricht online oder vor Ort statt?
+  antwort: >-
+    Beides geht. Online kommst du per Link dazu, im Browser und ohne Anmeldung.
+    Ich zeichne dabei live auf dem Grafiktablett. In Frankfurt treffen wir uns in Gruppen
+    ab etwa {frankfurt_ab} Personen.
+
+- frage: Was kostet das?
+  antwort: >-
+    Eine Einzelstunde kostet {einzelstunde}. Zu zweit zahlt jeder {zu_zweit} pro Stunde,
+    ab {kleingruppe_ab} Personen {kleingruppe}. Die Probestunde ist kostenlos.
+  link:
+    href: "#kurse"
+    text: Alle Kurse und Preise
+
+- frage: Was muss ich schon können?
+  antwort: >-
+    Nichts Bestimmtes. Schreib mir, wo du stehst und was dir schwerfällt. Dann fangen wir dort an.
+
+- frage: Was soll ich mitbringen?
+  antwort: >-
+    Die Aufgaben, an denen du hängst, und etwas zum Schreiben. Für den Online-Unterricht
+    brauchst du einen Laptop oder ein Tablet, am besten mit Headset.
+
+- frage: Was ist, wenn ich absagen muss?
+  antwort: >-
+    Einzelne Stunden sagst du bis {absage_stunden} Stunden vorher kostenlos ab, Crashkurs und Osterkurs
+    bis {absage_tage} Tage vor Beginn. Danach kosten die Kurse den vollen Preis, außer der Platz
+    wird neu besetzt oder eine Ersatzperson kommt. Dein gesetzliches Widerrufsrecht bleibt davon unberührt.
+    Kommt ein Kurs nicht zustande, bekommst du dein Geld vollständig zurück.
+  link:
+    href: /teilnahmebedingungen/
+    text: Teilnahmebedingungen
+
+- frage: Ich bin unter 18. Geht das?
+  antwort: >-
+    Ja. Den Vertrag schließen dann deine Eltern. Frag deshalb am besten gemeinsam mit ihnen an.
+
+- frage: Kommst du auch nach Hause?
+  antwort: >-
+    Ja, bei Einzelstunden {hausbesuch}.

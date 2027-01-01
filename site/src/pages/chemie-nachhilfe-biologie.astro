@@ -1,0 +1,232 @@
+---
+import Seite from '../layouts/Seite.astro';
+import Formel from '../components/Formel.astro';
+import ThemaKopf from '../components/thema/ThemaKopf.astro';
+import Abschnitt from '../components/thema/Abschnitt.astro';
+import Beispiel from '../components/thema/Beispiel.astro';
+import Schritt from '../components/thema/Schritt.astro';
+import PKs from '../components/thema/PKs.astro';
+import Diagramm from '../components/thema/Diagramm.astro';
+import Struktur from '../components/thema/Struktur.astro';
+import Angebote from '../components/thema/Angebote.astro';
+import Frage from '../components/thema/Frage.astro';
+import AnfragePlatz from '../components/thema/AnfragePlatz.astro';
+import Weiter from '../components/thema/Weiter.astro';
+import { themenseite } from '../lib/jsonld';
+
+const pfad = '/chemie-nachhilfe-biologie/';
+const krume = 'Organische Chemie für Biologie';
+const kursname = 'Klausur-Crashkurs Organische Chemie';
+const jsonld = themenseite({
+  pfad, name: krume, thema: 'Organische Chemie für Biologie',
+  angebote: [{ id: 'crashkurs', name: kursname }, { id: 'einzelstunde' }],
+});
+
+// Mean net charge of glycine from its two acid constants.
+const PK1 = 2.34, PK2 = 9.6, PI = (PK1 + PK2) / 2;
+const ladung = (pH: number) => {
+  const kation = 10 ** (PK1 - pH), anion = 10 ** (pH - PK2);
+  return (kation - anion) / (kation + 1 + anion);
+};
+const kurve = Array.from({ length: 121 }, (_, i): [number, number] => [i / 10, ladung(i / 10)]);
+
+const c = Math.cos(Math.PI / 6);
+const atome = [
+  { x: 0, y: 0, zeichen: 'N', links: 'H<tspan dy="5" font-size="14">3</tspan>', ladung: '+', ladungBei: [0.02, 0.42] as [number, number] },
+  { x: c, y: 0.5 }, { x: 2 * c, y: 0 }, { x: 2 * c, y: -1, zeichen: 'O' },
+  { x: 3 * c, y: 0.5, zeichen: 'O', ladung: '−', ladungBei: [0.32, 0.2] as [number, number] },
+];
+const bindungen: [number, number, 1 | 2, (1 | -1 | 0)?][] = [[0, 1, 1], [1, 2, 1], [2, 3, 2, 0], [2, 4, 1]];
+---
+<Seite
+  titel="Organische Chemie für Biologie: Crashkurs"
+  beschreibung="Crashkurs Organische Chemie für Biologie-Studierende: Mechanismen, Stereochemie, Aminosäuren. Kleine Gruppe, online oder in Frankfurt."
+  pfad={pfad}
+  jsonld={jsonld}
+>
+  <ThemaKopf krume={krume} titel="Organische Chemie für Biologie" knopf="Probestunde anfragen">
+    Mechanismen auswendig zu lernen dauert lange und hält nicht. Im Crashkurs lernst du, die Elektronen zu verfolgen, dann erklärt sich vieles von selbst.
+    <figure slot="zeichen" class="molekuel">
+      <Struktur atome={atome} bindungen={bindungen} beschreibung="Skelettformel von Glycin als Zwitterion: links eine positiv geladene Ammoniumgruppe, rechts eine negativ geladene Carboxylatgruppe" />
+      <figcaption class="klein">Glycin in Wasser: zwei Ladungen, nach außen neutral.</figcaption>
+    </figure>
+  </ThemaKopf>
+
+  <div class="papier" data-grund="papier">
+    <Abschnitt titel="Vier Stellen, an denen Organik kippt">
+      <div class="paare">
+        <div>
+          <h3>Der Pfeil startet am falschen Ende</h3>
+          <p>Ein Elektronenpfeil zeigt, wohin ein Elektronenpaar geht. Er beginnt also am freien Elektronenpaar oder an der Bindung, nie am <Formel f="H^+" />. Ein Proton hat keine Elektronen, die es abgeben könnte.</p>
+        </div>
+        <div>
+          <h3>Base oder Nucleophil?</h3>
+          <p>Dasselbe Teilchen kann beides sein. Beispiel Halogenalkan: Holt sich <Formel f="OH^-" /> ein Proton, wirkt es als Base und es kommt zur Eliminierung. Greift es das Kohlenstoffatom am Halogen an, wirkt es als Nucleophil und du landest bei der Substitution.</p>
+        </div>
+        <div>
+          <h3>Wo greift das Nucleophil an?</h3>
+          <p>In der Carbonylgruppe zieht Sauerstoff die Elektronen zu sich. Das Kohlenstoffatom ist positiv polarisiert, also wird dort angegriffen. Dieses eine Bild trägt dich von der Halbacetalbildung bis zur Esterhydrolyse.</p>
+        </div>
+        <div>
+          <h3>L ist nicht gleich S</h3>
+          <p>D/L und R/S sind zwei verschiedene Systeme. Von den 20 Standardaminosäuren sind 19 chiral. Proteine enthalten sie in der L-Form, und fast alle sind zugleich S. Nur L-Cystein heißt R, weil der Schwefel die Rangfolge der Substituenten ändert.</p>
+        </div>
+      </div>
+    </Abschnitt>
+
+    <Abschnitt titel="Für wen" seitlich getoent>
+      <div class="prosa">
+        <p>Du studierst Biologie, und die Organik steht zwischen dir und den Themen, wegen denen du angefangen hast. Enzyme, Membranen und DNA sind aber organische Moleküle. Was du hier verstehst, brauchst du in der Biochemie wieder.</p>
+        <p>Vorwissen aus dem Leistungskurs setze ich nicht voraus. Strukturformeln lesen üben wir am Anfang gemeinsam.</p>
+      </div>
+    </Abschnitt>
+
+    <Abschnitt titel="Was im Crashkurs drankommt" seitlich>
+      <ol class="themen">
+        <li><strong>Lesen lernen:</strong> Skelettformeln, funktionelle Gruppen, Mesomerie</li>
+        <li><strong>Raum:</strong> Chiralität, R/S, D/L, E/Z, Fischer-Projektion</li>
+        <li><strong>Grundreaktionen:</strong> Substitution, Eliminierung, Addition</li>
+        <li><strong>Carbonylchemie:</strong> Aldehyde, Ketone, Ester, Amide</li>
+        <li><strong>Biomoleküle:</strong> Aminosäuren, Zucker, Fette, Nucleotide</li>
+      </ol>
+    </Abschnitt>
+
+    <Beispiel titel="Durchgerechnet: der isoelektrische Punkt von Glycin">
+      <p slot="aufgabe">Glycin hat zwei Säurekonstanten: p<i>K</i><sub>S1</sub>&nbsp;=&nbsp;2,34 und p<i>K</i><sub>S2</sub>&nbsp;=&nbsp;9,60. Bei welchem pH ist es im Mittel ungeladen?</p>
+      <p slot="idee">Gesucht ist der pH, bei dem genauso viele Moleküle positiv wie negativ geladen sind. Er liegt genau in der Mitte zwischen den beiden p<i>K</i><sub>S</sub>-Werten.</p>
+      <Schritt>
+        <div slot="rechnung" class="formen">
+          <p><Formel f="H3N^+–CH2–COOH" /><span>+1</span></p>
+          <p><Formel f="H3N^+–CH2–COO^-" /><span>0</span></p>
+          <p><Formel f="H2N–CH2–COO^-" /><span>−1</span></p>
+        </div>
+        <p>Erst die Formen nach steigendem pH ordnen und die Ladung zählen. Zuerst gibt die Carboxygruppe ihr Proton ab (p<i>K</i><sub>S1</sub>), dann die Ammoniumgruppe (p<i>K</i><sub>S2</sub>).</p>
+      </Schritt>
+      <Schritt>
+        <math slot="rechnung" display="block"><msub><mi>K</mi><mrow><mi mathvariant="normal">S</mi><mn>1</mn></mrow></msub><mo>·</mo><msub><mi>K</mi><mrow><mi mathvariant="normal">S</mi><mn>2</mn></mrow></msub><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup><mo>(</mo><msup><mtext>H</mtext><mo>+</mo></msup><mo>)</mo><mo>·</mo><mfrac><mrow><mi>c</mi><mo>(</mo><mtext>Anion</mtext><mo>)</mo></mrow><mrow><mi>c</mi><mo>(</mo><mtext>Kation</mtext><mo>)</mo></mrow></mfrac></math>
+        <p>Multiplizierst du beide Gleichgewichte, fällt das Zwitterion heraus. Links und rechts steht die Einheit mol²/L².</p>
+      </Schritt>
+      <Schritt>
+        <math slot="rechnung" display="block"><msup><mi>c</mi><mn>2</mn></msup><mo>(</mo><msup><mtext>H</mtext><mo>+</mo></msup><mo>)</mo><mo>=</mo><msub><mi>K</mi><mrow><mi mathvariant="normal">S</mi><mn>1</mn></mrow></msub><mo>·</mo><msub><mi>K</mi><mrow><mi mathvariant="normal">S</mi><mn>2</mn></mrow></msub></math>
+        <p>Am isoelektrischen Punkt sind Anion und Kation gleich konzentriert. Der Bruch wird 1.</p>
+      </Schritt>
+      <Schritt>
+        <Fragment slot="rechnung">
+          <math display="block"><mi mathvariant="normal">pI</mi><mo>=</mo><mfrac><mrow><PKs n="1" /><mo>+</mo><PKs n="2" /></mrow><mn>2</mn></mfrac></math>
+          <span class="ergebnis"><math displaystyle="true"><mi mathvariant="normal">pI</mi><mo>=</mo><mfrac><mrow><mn>2,34</mn><mo>+</mo><mn>9,60</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mn>5,97</mn></math></span>
+        </Fragment>
+        <p>Auf beiden Seiten den negativen Logarithmus nehmen und durch 2 teilen. pH-Werte haben keine Einheit.</p>
+      </Schritt>
+      <Fragment slot="kern">
+        <p>„Ungeladen“ heißt hier nicht „ohne Ladungen“. Bei pH&nbsp;5,97 liegen 99,95&nbsp;% als Zwitterion vor. Im elektrischen Feld wandert Glycin dann im Mittel weder zum Plus- noch zum Minuspol. Bei Proteinen nutzt das die isoelektrische Fokussierung.</p>
+        <p>Hat die Seitenkette selbst einen p<i>K</i><sub>S</sub>, nimmst du nicht alle Werte, sondern die zwei links und rechts der neutralen Form.</p>
+      </Fragment>
+    </Beispiel>
+
+    <Abschnitt titel="Die Ladung als Kurve">
+      <Diagramm
+        beschreibung="Mittlere Ladung von Glycin gegen den pH-Wert von 0 bis 12. Sie fällt von fast plus 1 auf plus 0,5 bei pH 2,34, ist bei pH 5,97 null und erreicht minus 0,5 bei pH 9,60."
+        x={[0, 12]} y={[-1, 1]} xStriche={[0, 2, 4, 6, 8, 10, 12]} yStriche={[-1, -0.5, 0, 0.5, 1]}
+        yText={(v) => (v > 0 ? '+' : v < 0 ? '−' : '') + String(Math.abs(v)).replace('.', ',')}
+        xName="pH" yName="mittlere Ladung"
+        kurven={[{ punkte: kurve }]}
+        marken={[
+          { x: PK1, y: ladung(PK1), text: 'p<tspan font-style="italic">K</tspan><tspan dy="3" font-size="10">S1</tspan><tspan dy="-3"> = 2,34</tspan>', dx: 12, dy: 4 },
+          { x: PI, y: 0, text: 'pI = 5,97', dy: -14, anker: 'middle' },
+          { x: PK2, y: ladung(PK2), text: 'p<tspan font-style="italic">K</tspan><tspan dy="3" font-size="10">S2</tspan><tspan dy="-3"> = 9,60</tspan>', dx: -12, dy: 6, anker: 'end' },
+        ]}
+      >
+        <p>Rund um den isoelektrischen Punkt ist die Kurve fast waagerecht. Zwischen pH&nbsp;4 und 8 trägt Glycin im Mittel so gut wie keine Nettoladung.</p>
+        <p>An den beiden p<i>K</i><sub>S</sub>-Werten ist die Ladung ±0,5: Dort liegen jeweils zwei Formen zu gleichen Teilen vor.</p>
+      </Diagramm>
+    </Abschnitt>
+
+    <Abschnitt titel="Zwei Tage Organik oder gezielt eine Stunde" getoent>
+      <Angebote angebote={[
+        { id: 'crashkurs', name: kursname, satz: 'Erst das Prinzip, dann die Aufgabe. Ich zeichne jeden Mechanismus live, und du fragst jederzeit nach.' },
+        { id: 'einzelstunde', satz: 'Zum Beispiel nur für Stereochemie, wenn der Rest schon läuft.' },
+      ]}>
+        <p><a class="textlink" href="/#ablauf">So läuft eine Anfrage ab, in vier Schritten</a></p>
+      </Angebote>
+    </Abschnitt>
+
+    <Abschnitt titel="Was Biologie-Studierende wissen wollen" seitlich>
+      <div>
+        <Frage frage="Muss ich wirklich jeden Mechanismus lernen?">
+          <p>Weniger, als du denkst. Die meisten bestehen aus wenigen Schritten, die immer wiederkehren: Ein Nucleophil greift an, eine Abgangsgruppe geht, ein Proton wandert. Wer diese Schritte erkennt, kann vieles herleiten.</p>
+        </Frage>
+        <Frage frage="Warum sind Peptidbindungen so stabil?">
+          <p>Das freie Elektronenpaar am Stickstoff ist in die Carbonylgruppe hinein delokalisiert. Das macht den Carbonylkohlenstoff weniger angreifbar als in einem Ester. Solche Fragen verbinden Organik und Biochemie, und genau dafür nehmen wir uns Zeit.</p>
+        </Frage>
+        <Frage frage="Gibt es für Biologie auch eine laufende Begleitung?">
+          <p>Dafür sind die Einzelstunden da, auch regelmäßig. Zu zweit wird es für jeden günstiger. Bring gern jemanden aus deinem Semester mit.</p>
+        </Frage>
+      </div>
+    </Abschnitt>
+
+    <AnfragePlatz gruppe="biologie" titel="Welche Reaktion verstehst du nicht?">
+      <p>Schreib sie in die Anfrage, dann bereite ich mich darauf vor. Die Probestunde ist kostenlos und online.</p>
+    </AnfragePlatz>
+
+    <Weiter links={[
+      { href: '/', text: 'Ein Kohlenstoffatom, Schicht für Schicht', satz: 'Auf der Startseite: von den Orbitalen zum Benzolring.' },
+      { href: '/chemie-nachhilfe-medizin/', text: 'Wie der Blutpuffer den pH hält', satz: 'Puffer aus Sicht der Physiologie.' },
+      { href: '/chemie-nachhilfe-pharmazie/', text: 'Säurestärke und Ladung bei Wirkstoffen', satz: 'Die S-Kurve zu einem einzelnen pK-Wert.' },
+    ]} />
+  </div>
+</Seite>
+
+<style>
+  .molekuel {
+    max-width: 27rem;
+    color: var(--akzent);
+  }
+  .molekuel .klein {
+    margin-top: 1rem;
+  }
+  .paare {
+    display: grid;
+    gap: 2.5rem clamp(2.5rem, 6vw, 5.5rem);
+  }
+  @media (min-width: 46rem) {
+    .paare {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .paare > div {
+    padding-left: 1.25rem;
+    border-left: 3px solid var(--akzent);
+  }
+  .paare h3 {
+    margin-bottom: 0.6rem;
+  }
+  .paare p {
+    max-width: 36rem;
+  }
+  .themen {
+    max-width: 41rem;
+    padding-left: 1.4em;
+  }
+  .themen li {
+    padding: 0.35rem 0 0.35rem 0.4em;
+  }
+  .themen li::marker {
+    color: var(--akzent);
+    font-weight: 650;
+  }
+  .formen {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 21rem;
+  }
+  .formen p {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 1.12em;
+  }
+  .formen span {
+    font-weight: 650;
+  }
+</style>

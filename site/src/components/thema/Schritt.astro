@@ -1,0 +1,64 @@
+---
+/** One line of the worked example. Slot "rechnung" holds the MathML, the default slot the reason. */
+---
+<li class="schritt">
+  <div class="schritt__rechnung"><slot name="rechnung" /></div>
+  <div class="schritt__grund"><slot /></div>
+</li>
+
+<style>
+  .schritt {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.6rem 0.75rem;
+    padding: 1.35rem var(--rand-innen);
+    border-top: 1px solid var(--linie);
+    counter-increment: schritt;
+  }
+  .schritt::before {
+    content: counter(schritt) '.';
+    color: var(--gelb-text);
+    font-family: var(--schrift-titel);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .schritt__rechnung {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    min-width: 0;
+  }
+  .schritt__rechnung :global(math) {
+    font-family: var(--schrift-text), math;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
+  }
+  /* Plain italics instead of mathematical alphabets, which the text font does not contain. */
+  .schritt__rechnung :global(mi) {
+    font-style: italic;
+    text-transform: none;
+  }
+  .schritt__rechnung :global(mi[mathvariant='normal']) {
+    font-style: normal;
+  }
+  /* The result gets the double underline every teacher asks for. */
+  .schritt__rechnung :global(.ergebnis) {
+    padding-bottom: 0.2rem;
+    border-bottom: 4px double var(--gelb-text);
+  }
+  .schritt__grund {
+    grid-column: 2;
+    color: var(--text-2);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  @media (min-width: 52rem) {
+    .schritt {
+      grid-template-columns: 7.5rem minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .schritt__grund {
+      grid-column: 3;
+    }
+  }
+</style>

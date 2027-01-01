@@ -1,0 +1,39 @@
+---
+/** Reading section on paper. "seitlich" puts the heading beside the text on wide screens. */
+interface Props { titel: string; id?: string; seitlich?: boolean; getoent?: boolean }
+const { titel, id, seitlich = false, getoent = false } = Astro.props;
+---
+<section id={id} class:list={['tabsch', { 'tabsch--seitlich': seitlich, 'tabsch--getoent': getoent }]}>
+  <div class="breite tabsch__innen">
+    <h2>{titel}</h2>
+    <div class="tabsch__inhalt"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .tabsch {
+    padding-block: clamp(3.25rem, 2.2rem + 4.5vw, 6.5rem);
+  }
+  .tabsch--getoent {
+    background: var(--papier-2);
+  }
+  .tabsch:not(.tabsch--getoent) + .tabsch:not(.tabsch--getoent) {
+    padding-top: 0;
+  }
+  .tabsch__innen {
+    display: grid;
+    gap: clamp(1.75rem, 3.5vw, 3rem);
+  }
+  h2 {
+    max-width: 18em;
+    font-size: clamp(1.9rem, 1.4rem + 2.1vw, 3.1rem);
+  }
+  .tabsch__inhalt {
+    min-width: 0;
+  }
+  @media (min-width: 60rem) {
+    .tabsch--seitlich .tabsch__innen {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+    }
+  }
+</style>

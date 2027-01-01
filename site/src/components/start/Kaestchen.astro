@@ -1,0 +1,46 @@
+---
+/**
+ * Orbital boxes: one arrow per person. Free seats (up to `plaetze`) are drawn faintly.
+ * Filling follows Hund's rule: first one spin-up arrow per box, then the opposite spins.
+ */
+interface Props { kaestchen: number; besetzt: number; plaetze?: number }
+const { kaestchen, besetzt, plaetze = besetzt } = Astro.props;
+const SEITE = 44;
+const pfeile = Array.from({ length: plaetze }, (_, i) => {
+  const hoch = i < kaestchen;
+  const mitte = 1 + SEITE * (i % kaestchen) + SEITE / 2;
+  // A box that can hold a pair keeps both positions, so a lone arrow never jumps.
+  const x = plaetze > kaestchen ? mitte + (hoch ? -7.5 : 7.5) : mitte;
+  return { frei: i >= besetzt, d: hoch ? `M${x} 36V10M${x - 5.5} 16.5 ${x} 10 ${x + 5.5} 16.5` : `M${x} 10V36M${x - 5.5} 29.5 ${x} 36 ${x + 5.5} 29.5` };
+});
+---
+<svg class:list={['kaestchen', `kaestchen--${kaestchen}`]} viewBox={`0 0 ${kaestchen * SEITE + 2} 46`} aria-hidden="true" focusable="false">
+  {Array.from({ length: kaestchen }, (_, i) => <rect x={1 + i * SEITE} y="1" width={SEITE} height={SEITE} />)}
+  {pfeile.map((p) => <path class:list={[p.frei && 'frei']} d={p.d} />)}
+</svg>
+
+<style>
+  .kaestchen {
+    flex: none;
+    width: calc(var(--kasten) * 1.045);
+    height: auto;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .kaestchen--4 {
+    width: calc(var(--kasten) * 4.045);
+  }
+  rect {
+    stroke: var(--text);
+    stroke-width: 1.5;
+  }
+  path {
+    stroke: var(--akzent);
+    stroke-width: 3.2;
+  }
+  .frei {
+    stroke: #c3c3b6;
+    stroke-width: 2;
+  }
+</style>

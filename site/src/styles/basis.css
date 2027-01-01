@@ -1,0 +1,184 @@
+/* Design tokens and base styles. Two surfaces: .dunkel (scene) and .papier (reading). */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('../assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('../assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --dunkel: #0b1716;
+  --dunkel-2: #12211f;
+  --papier: #f7f5f0;
+  --papier-2: #efece4;
+  --tinte: #1c2b2a;
+  --tinte-2: #4a5b59;
+  --petrol: #0f766e;
+  --petrol-tief: #0b5c56;
+  /* The two signs of the wave function. Keep this meaning everywhere. */
+  --phase-plus: #2dd4bf;
+  --phase-minus: #ffb454;
+  --gelb-text: #9a5200;
+
+  --schrift-titel: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif;
+  --schrift-text: 'Atkinson Hyperlegible Next', 'Segoe UI', Arial, sans-serif;
+
+  --g-klein: 0.9375rem;
+  --g-text: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  --g-gross: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+  --g-h3: clamp(1.35rem, 1.2rem + 0.7vw, 1.75rem);
+  --g-h2: clamp(2.1rem, 1.5rem + 2.7vw, 3.75rem);
+  --g-h1: clamp(2.6rem, 1.5rem + 5vw, 5.75rem);
+
+  --rand: clamp(1.25rem, 5vw, 4.5rem);
+  --luft: clamp(4.5rem, 3rem + 7vw, 9rem);
+  --kopf: 4.25rem;
+  --sanft: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.dunkel {
+  --grund: var(--dunkel);
+  --text: var(--papier);
+  --text-2: #a9bdb9;
+  --akzent: var(--phase-plus);
+  --linie: #2a3f3c;
+  --knopf-grund: var(--phase-minus);
+  --knopf-text: var(--dunkel);
+  --knopf-hover: #ffc67d;
+  --fokus: var(--phase-minus);
+}
+.papier {
+  --grund: var(--papier);
+  --text: var(--tinte);
+  --text-2: var(--tinte-2);
+  --akzent: var(--petrol);
+  --linie: #d3cec1;
+  --knopf-grund: var(--petrol);
+  --knopf-text: var(--papier);
+  --knopf-hover: var(--petrol-tief);
+  --fokus: var(--petrol);
+}
+.dunkel,
+.papier {
+  background: var(--grund);
+  color: var(--text);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--kopf) + 1rem);
+  background: var(--papier);
+  hanging-punctuation: first;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+body {
+  margin: 0;
+  font-family: var(--schrift-text);
+  font-size: var(--g-text);
+  line-height: 1.6;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--schrift-titel);
+  font-weight: 650;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--g-h1);
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+}
+h2 {
+  font-size: var(--g-h2);
+}
+h3 {
+  font-size: var(--g-h3);
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+}
+h4 {
+  font-size: 1.1em;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+p,
+ul,
+ol,
+dl,
+figure,
+blockquote {
+  margin: 0;
+}
+p {
+  text-wrap: pretty;
+}
+ul[role='list'],
+ol[role='list'] {
+  padding: 0;
+  list-style: none;
+}
+img,
+svg,
+canvas,
+picture {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+a {
+  color: var(--akzent);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+sub,
+sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--fokus, var(--petrol));
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+::selection {
+  background: var(--phase-minus);
+  color: var(--dunkel);
+}
+math {
+  font-size: 1.08em;
+}

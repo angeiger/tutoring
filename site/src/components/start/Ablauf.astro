@@ -1,0 +1,164 @@
+---
+import { angaben } from '../../lib/daten';
+const schritte = [
+  { name: 'Anfrage', text: 'Du schreibst mir, wofür du Chemie brauchst und wo es hakt. Das ist kostenlos und unverbindlich.' },
+  { name: 'Bestätigung', text: 'Du bekommst eine E-Mail mit Termin und Zahlungsinfos.' },
+  { name: 'Unterricht', text: 'Wir treffen uns online oder vor Ort und arbeiten an deinen Aufgaben.' },
+  { name: 'Bezahlen', text: `Einzel- und Gruppenstunden ${angaben.zahlung.einzeln.replace(/(\d+) /, '$1\u00a0')}. Crashkurs und Osterkurs ${angaben.zahlung.kurs.replace(/(\d+) /, '$1\u00a0')}.` },
+];
+---
+<section class="papier abschnitt" id="ablauf" data-grund="papier">
+  <div class="breite">
+    <h2>So läuft es ab</h2>
+    <div class="weg" data-ablauf>
+      <div class="bahn" aria-hidden="true"><div class="laeufer"></div></div>
+      <ol role="list" class="schritte">
+        {schritte.map((s, i) => (
+          <li>
+            <span class="nummer" aria-hidden="true">{i + 1}</span>
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .weg {
+    position: relative;
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+    padding-left: 2.75rem;
+  }
+  /* The track clips the arrow; the arrow itself only slides, so it costs no layout. */
+  .bahn {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 1.5rem;
+    overflow: hidden;
+  }
+  .bahn::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 calc(50% - 1px);
+    border-left: 2px dotted var(--linie);
+  }
+  .laeufer {
+    position: absolute;
+    inset: 0;
+  }
+  .laeufer::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 3px calc(50% - 1.5px);
+    width: 3px;
+    background: var(--akzent);
+  }
+  .laeufer::after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    left: calc(50% - 7px);
+    width: 14px;
+    height: 14px;
+    border: solid var(--akzent);
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+  }
+  .schritte {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .nummer {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--akzent);
+    font-family: var(--schrift-titel);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .schritte p {
+    max-width: 30rem;
+    margin-top: 0.5rem;
+  }
+  @media (min-width: 62rem) {
+    .weg {
+      padding: 3.5rem 0 0;
+    }
+    .bahn {
+      inset: 0 0 auto;
+      width: auto;
+      height: 1.5rem;
+    }
+    .bahn::before {
+      inset: calc(50% - 1px) 0 auto;
+      border: 0;
+      border-top: 2px dotted var(--linie);
+    }
+    .laeufer::before {
+      inset: calc(50% - 1.5px) 3px auto 0;
+      width: auto;
+      height: 3px;
+    }
+    .laeufer::after {
+      top: calc(50% - 7px);
+      right: 3px;
+      bottom: auto;
+      left: auto;
+      border-width: 3px 3px 0 0;
+    }
+    .schritte {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+
+  @keyframes runter {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+  @keyframes rueber {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      /* Longhands on purpose: the minifier folds the timeline into the shorthand, which browsers reject. */
+      .weg {
+        view-timeline: --weg block;
+      }
+      .laeufer {
+        animation-name: runter;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --weg;
+        animation-range: cover 18% cover 62%;
+      }
+      @media (min-width: 62rem) {
+        .laeufer {
+          animation-name: rueber;
+        }
+      }
+    }
+    @supports not (animation-timeline: view()) {
+      .weg:global(.wartet) .laeufer {
+        visibility: hidden;
+      }
+      .weg:global(.laeuft) .laeufer {
+        animation: runter 1.6s var(--sanft) both;
+      }
+      @media (min-width: 62rem) {
+        .weg:global(.laeuft) .laeufer {
+          animation-name: rueber;
+        }
+      }
+    }
+  }
+</style>
+<script>
+  import '../../scripts/ablauf';
+</script>

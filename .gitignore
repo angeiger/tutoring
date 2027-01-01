@@ -1,0 +1,10 @@
+node_modules/
+site/.astro/
+site/dist/
+backend/data/
+backend/dev-mail.log
+.build/
+__pycache__/
+*.blend1
+.DS_Store
+site/src/pages/probe-*.astro

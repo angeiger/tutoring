@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Builds the site.
+#   scripts/build                 build into frontend/ (the deployed document root) and check the result
+#   scripts/build --probe NAME    trial build into .build/NAME, frontend/ stays untouched
+#   scripts/build --aktuell       fail if frontend/ does not match the source
+#   scripts/build --live          like the first form, but refuse while a release blocker is open
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+# shellcheck source=scripts/env.sh
+. scripts/env.sh
+mkdir -p .build
+
+modus=${1:-}
+ziel=.build/neu
+case "$modus" in
+  '' | --live) ;;
+  --probe)
+    # "neu", "aktuell" and "frontend…" belong to this script, and a path must never lead out of .build.
+    [[ ${2:-} =~ ^[a-z0-9-]+$ && ! $2 =~ ^(neu|aktuell|frontend.*)$ ]] || { echo "--probe needs a name of a-z, 0-9 and -, other than neu, aktuell or frontend…" >&2; exit 2; }
+    ziel=".build/$2" ;;
+  --aktuell) ziel=.build/aktuell ;;
+  *) echo "Unknown option: $modus" >&2; exit 2 ;;
+esac
+
+[ "$modus" != --live ] || node scripts/livesperre.mjs
+
+# Astro shares a working directory between builds, so only one may run at a time. Held until the script ends.
+exec 9> .build/lock
+flock 9
+(cd site && ASTRO_TELEMETRY_DISABLED=1 npx astro build --outDir "$root/$ziel" --silent)
+
+if grep -rnI 'TODO(' "$ziel"; then
+  echo "TODO markers must not reach the built site." >&2
+  exit 1
+fi
+if grep -rnoE '<style|[[:space:]]style="|<script(>| [^>]*>)[^<]' --include='*.html' "$ziel" | grep -v 'application/ld+json'; then
+  echo "Inline styles or scripts would violate the CSP." >&2
+  exit 1
+fi
+# Only a build that passed every check replaces the deployed folder.
+# The copy is complete before the swap, so a full disk or an interruption leaves the old folder in place.
+if [ "$ziel" = .build/neu ]; then
+  rm -rf .build/frontend.neu .build/frontend.alt
+  cp -a "$ziel" .build/frontend.neu
+  [ ! -d frontend ] || mv frontend .build/frontend.alt
+  mv .build/frontend.neu frontend
+  rm -rf .build/frontend.alt
+  ziel=frontend
+fi
+if [ "$modus" = --aktuell ]; then
+  diff -rq "$ziel" frontend || { echo "frontend/ is stale: run scripts/build and commit it." >&2; exit 1; }
+fi
+echo "Built $ziel ($(find "$ziel" -name '*.html' | wc -l) pages, $(du -sh "$ziel" | cut -f1))"

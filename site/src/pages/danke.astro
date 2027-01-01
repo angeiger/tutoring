@@ -1,0 +1,71 @@
+---
+import Seite from '../layouts/Seite.astro';
+---
+<Seite titel="Danke für deine Anfrage – Einfach Chemie" beschreibung="Deine Anfrage ist angekommen. Ich melde mich per E-Mail bei dir." pfad="/danke/" noindex>
+  <section class="papier abschnitt" data-grund="papier">
+    <div class="breite danke">
+      <!-- The ring of the logo closes: decorative, so hidden from assistive technology. -->
+      <svg class="sechseck" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <polygon class="sechseck__rand" pathLength="1" points="50,6 88.1,28 88.1,72 50,94 11.9,72 11.9,28" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"></polygon>
+        <circle class="sechseck__ring" pathLength="1" cx="50" cy="50" r="21" fill="none" stroke="currentColor" stroke-width="7"></circle>
+      </svg>
+      <h1>Danke, deine Anfrage ist da.</h1>
+      <p class="vorspann">Ich lese sie selbst und melde mich per E-Mail bei dir. Falls nichts kommt, schau bitte auch im Spam-Ordner nach.</p>
+      <p class="danke__links">
+        <a class="knopf" href="/">Zur Startseite</a>
+        <a class="textlink" href="/#kurse">Kurse und Preise ansehen</a>
+      </p>
+    </div>
+  </section>
+</Seite>
+
+<style>
+  .danke {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    min-height: 60svh;
+    align-content: center;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.2rem + 3.5vw, 4rem);
+  }
+  .sechseck {
+    width: clamp(5.5rem, 4rem + 6vw, 8rem);
+    height: auto;
+    color: var(--akzent);
+  }
+  .danke__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+    margin-top: 0.5rem;
+  }
+  /* Resting state = finished hexagon. The animation only runs if motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sechseck__rand {
+      animation: schliessen 0.7s var(--sanft) both;
+    }
+    .sechseck__ring {
+      stroke-dasharray: 1 1;
+      animation: zeichnen 0.45s var(--sanft) 0.35s both;
+    }
+  }
+  @keyframes schliessen {
+    from {
+      stroke-dasharray: 0.78 1;
+    }
+    to {
+      stroke-dasharray: 1 1;
+    }
+  }
+  @keyframes zeichnen {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

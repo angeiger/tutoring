@@ -1,0 +1,69 @@
+---
+import Logo from './Logo.astro';
+import { angaben, kurse } from '../lib/daten';
+const recht = [
+  ['/impressum/', 'Impressum'],
+  ['/datenschutz/', 'Datenschutz'],
+  ['/teilnahmebedingungen/', 'Teilnahmebedingungen'],
+  ['/widerruf/#widerrufen', 'Vertrag widerrufen'],
+] as const;
+---
+<footer class="fuss dunkel" data-grund="dunkel">
+  <div class="fuss__raster breite">
+    <div>
+      <p class="fuss__marke"><Logo />Einfach Chemie</p>
+      <p class="klein">Chemie-Nachhilfe in Frankfurt und online</p>
+      <p><a class="textlink" href={`mailto:${angaben.kontakt.email}`}>{angaben.kontakt.email}</a></p>
+    </div>
+    <nav aria-label="Kurse">
+      <ul role="list">{kurse.gruppen.map((g) => <li><a href={g.pfad}>{g.linktext.replace(/^Zu[rm] /, '')}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="Rechtliches">
+      <ul role="list">{recht.map(([href, text]) => <li><a href={href}>{text}</a></li>)}</ul>
+    </nav>
+  </div>
+  <p class="fuss__ende breite klein">© {new Date().getFullYear()} Einfach Chemie. Keine Cookies, kein Tracking.</p>
+</footer>
+
+<style>
+  .fuss {
+    padding-block: clamp(3rem, 6vw, 5rem) 2rem;
+  }
+  .fuss__raster {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 52rem) {
+    .fuss__raster {
+      grid-template-columns: 1.3fr 1fr 0.8fr;
+    }
+  }
+  .fuss__marke {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.35rem;
+    font-family: var(--schrift-titel);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .fuss__marke :global(.logo) {
+    width: 2rem;
+    color: var(--akzent);
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--text);
+    font-size: 1rem;
+    text-decoration-color: var(--linie);
+  }
+  nav a:hover {
+    text-decoration-color: var(--akzent);
+  }
+  .fuss__ende {
+    margin-top: 3rem;
+  }
+</style>

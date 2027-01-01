@@ -1,0 +1,68 @@
+---
+/** Dark page header of a topic page. Slots: default (two sentences), "zeichen" (one large chemical or calendar motif). */
+interface Props { krume: string; titel: string; knopf: string }
+const { krume, titel, knopf } = Astro.props;
+---
+<section class="tkopf dunkel" data-grund="dunkel">
+  <div class="breite">
+    <nav class="tkopf__krumen" aria-label="Brotkrumen">
+      <ol role="list">
+        <li><a href="/">Startseite</a></li>
+        <li aria-current="page">{krume}</li>
+      </ol>
+    </nav>
+    <div class="tkopf__raster">
+      <div>
+        <h1>{titel}</h1>
+        <p class="vorspann"><slot /></p>
+        <a class="knopf" href="#anfrage">{knopf}</a>
+      </div>
+      <div class="tkopf__zeichen"><slot name="zeichen" /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tkopf {
+    padding-block: 1.25rem clamp(3.5rem, 7vw, 6.5rem);
+  }
+  .tkopf__krumen ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    color: var(--text-2);
+    font-size: var(--g-klein);
+  }
+  .tkopf__krumen li + li::before {
+    content: '/' / '';
+    margin-inline: 0.7em;
+    color: var(--text-2);
+  }
+  .tkopf__krumen a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+  }
+  .tkopf__raster {
+    display: grid;
+    gap: clamp(2.75rem, 6vw, 5rem);
+    align-items: center;
+    padding-top: clamp(1.25rem, 5vw, 4.5rem);
+  }
+  @media (min-width: 60rem) {
+    .tkopf__raster {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+  }
+  h1 {
+    font-size: clamp(2.35rem, 1.45rem + 3.9vw, 4.9rem);
+  }
+  .vorspann {
+    max-width: 36rem;
+    margin-block: 1.5rem 2rem;
+  }
+  .tkopf__zeichen {
+    color: var(--text);
+  }
+</style>

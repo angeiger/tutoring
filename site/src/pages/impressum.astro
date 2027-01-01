@@ -1,0 +1,25 @@
+---
+import Rechtsseite from '../components/recht/Rechtsseite.astro';
+import Anschrift from '../components/recht/Anschrift.astro';
+import { angaben } from '../lib/daten';
+const { email } = angaben.kontakt;
+---
+<Rechtsseite
+  titel="Impressum – Einfach Chemie"
+  beschreibung="Impressum von Einfach Chemie: Anbieter, Anschrift und Kontakt."
+  pfad="/impressum/"
+  ueberschrift="Impressum"
+  vorspann="Wer hinter dieser Website steht und wie du mich erreichst."
+>
+  <h2>Angaben gemäß §&nbsp;5 DDG</h2>
+  <p>Einfach Chemie (Chemie-Nachhilfe)</p>
+  <Anschrift />
+
+  <h2>Kontakt</h2>
+  <p>E-Mail: <a href={`mailto:${email}`}>{email}</a></p>
+  <p>Oder schreib mir über das <a href="/#anfrage">Kontaktformular</a>.</p>
+
+  <h2>Verbraucher&shy;streitbeilegung</h2>
+  <p>Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+  <p>Wenn etwas nicht passt, schreib mir bitte direkt.</p>
+</Rechtsseite>

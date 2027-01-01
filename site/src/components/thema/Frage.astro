@@ -1,0 +1,52 @@
+---
+interface Props { frage: string }
+---
+<details class="frage">
+  <summary>{Astro.props.frage}</summary>
+  <div class="frage__antwort"><slot /></div>
+</details>
+
+<style>
+  .frage {
+    max-width: 52rem;
+    border-top: 1px solid var(--linie);
+  }
+  .frage:last-of-type {
+    border-bottom: 1px solid var(--linie);
+  }
+  summary {
+    position: relative;
+    padding: 1.1rem 3rem 1.1rem 0;
+    font-size: var(--g-gross);
+    font-weight: 650;
+    line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before,
+  summary::after {
+    content: '';
+    position: absolute;
+    top: 1.85rem;
+    right: 0.4rem;
+    width: 1.1rem;
+    height: 2px;
+    background: var(--akzent);
+  }
+  summary::after {
+    transform: rotate(90deg);
+  }
+  .frage[open] summary::after {
+    display: none;
+  }
+  .frage__antwort {
+    max-width: 41rem;
+    padding-bottom: 1.5rem;
+  }
+  .frage__antwort :global(p + p) {
+    margin-top: 0.8em;
+  }
+</style>

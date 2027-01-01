@@ -1,0 +1,81 @@
+---
+/**
+ * Step 2 of the withdrawal. widerruf.php fills the zones <!--ZUSAMMENFASSUNG--> and <!--FELDER-->
+ * (backend/lib/widerruf.php). Opened directly, the form has no token and the server refuses
+ * it with a clear message; the default text says where to start.
+ */
+import Seite from '../../layouts/Seite.astro';
+---
+<Seite titel="Widerruf bestätigen – Einfach Chemie" beschreibung="Prüfe deine Angaben und bestätige den Widerruf." pfad="/widerruf/bestaetigen/" noindex>
+  <section class="papier abschnitt" data-grund="papier">
+    <div class="breite bestaetigen">
+      <h1>Widerruf bestätigen</h1>
+      <p class="vorspann">Schritt 2 von 2: Stimmt alles? Erst mit dem Knopf unten ist dein Widerruf abgeschickt.</p>
+      <form method="post" action="/widerruf.php" class="bestaetigen__form" data-formular="widerruf-bestaetigen">
+        <input type="hidden" name="schritt" value="2" />
+        <div class="bestaetigen__angaben">
+          <Fragment set:html="<!--ZUSAMMENFASSUNG-->" />
+          <p>Hier siehst du gleich deine Angaben. Wenn du diese Seite direkt geöffnet hast, beginne bitte beim <a href="/widerruf/#widerrufen">Widerrufsformular</a>.</p>
+          <Fragment set:html="<!--/ZUSAMMENFASSUNG-->" />
+        </div>
+        <Fragment set:html="<!--FELDER-->" />
+        <p class="bestaetigen__knoepfe">
+          <button class="knopf" type="submit" data-senden>Widerruf bestätigen</button>
+          <a class="textlink" href="/widerruf/#widerrufen">Zurück und ändern</a>
+        </p>
+      </form>
+    </div>
+  </section>
+</Seite>
+
+<script>
+  import '../../scripts/formular.ts';
+</script>
+
+<style>
+  .bestaetigen {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 44rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.2rem + 3.5vw, 4rem);
+  }
+  .bestaetigen__form {
+    display: grid;
+    gap: 2rem;
+  }
+  /* Inserted by PHP, hence :global. */
+  .bestaetigen__angaben :global(.zusammenfassung) {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    border: 2px solid var(--linie);
+    border-radius: 0.5rem;
+    background: var(--papier-2);
+  }
+  .bestaetigen__angaben :global(.zusammenfassung dt) {
+    margin-top: 0.75rem;
+    color: var(--text-2);
+    font-size: var(--g-klein);
+    font-weight: 650;
+  }
+  .bestaetigen__angaben :global(.zusammenfassung dt:first-child) {
+    margin-top: 0;
+  }
+  .bestaetigen__angaben :global(.zusammenfassung dd) {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .bestaetigen__knoepfe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+  }
+  .knopf[disabled] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+</style>

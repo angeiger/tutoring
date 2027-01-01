@@ -1,0 +1,158 @@
+---
+import Logo from './Logo.astro';
+interface Props { pfad: string }
+const { pfad } = Astro.props;
+const start = pfad === '/' ? '' : '/';
+const punkte = [
+  { href: `${start}#kurse`, text: 'Kurse und Preise' },
+  { href: `${start}#ablauf`, text: 'Ablauf' },
+  { href: `${start}#ueber-mich`, text: 'Über mich' },
+  { href: `${start}#fragen`, text: 'Fragen' },
+];
+// Topic pages carry their own enquiry form.
+const ziel = pfad.startsWith('/chemie-') || pfad === '/' ? '#anfrage' : '/#anfrage';
+---
+<header class="kopf dunkel" data-kopf>
+  <div class="kopf__reihe breite">
+    <a class="kopf__marke" href="/"><Logo />Einfach Chemie</a>
+    <nav class="kopf__nav" aria-label="Hauptmenü">
+      <ul role="list">{punkte.map((p) => <li><a href={p.href}>{p.text}</a></li>)}</ul>
+    </nav>
+    <a class="knopf knopf--klein" href={ziel}>Probestunde</a>
+    <details class="menue">
+      <summary><span class="nur-vorlesen">Menü</span><span class="menue__striche" aria-hidden="true"></span></summary>
+      <nav class="menue__liste dunkel" aria-label="Menü">
+        <ul role="list">{punkte.map((p) => <li><a href={p.href}>{p.text}</a></li>)}</ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .kopf {
+    position: sticky;
+    z-index: 50;
+    top: 0;
+    transition: background-color 250ms var(--sanft), color 250ms var(--sanft);
+  }
+  .kopf__reihe {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.5rem, 2vw, 2rem);
+    height: var(--kopf);
+  }
+  .kopf__marke {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    margin-right: auto;
+    color: var(--text);
+    font-family: var(--schrift-titel);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .kopf__marke :global(.logo) {
+    flex: none;
+    width: 1.9rem;
+    color: var(--akzent);
+  }
+  .kopf__nav ul {
+    display: flex;
+    gap: clamp(1rem, 2vw, 2rem);
+  }
+  .kopf__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--text);
+    font-size: 1rem;
+    text-decoration-color: transparent;
+  }
+  .kopf__nav a:hover {
+    text-decoration-color: var(--akzent);
+  }
+  .menue {
+    display: none;
+  }
+  @media (max-width: 56rem) {
+    .kopf__nav {
+      display: none;
+    }
+    .menue {
+      display: block;
+    }
+  }
+  .menue summary {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.6rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .menue summary::-webkit-details-marker {
+    display: none;
+  }
+  .menue__striche,
+  .menue__striche::after {
+    display: block;
+    width: 1.5rem;
+    height: 2px;
+    background: currentColor;
+    transition: transform 200ms var(--sanft);
+  }
+  .menue__striche {
+    transform: translateY(-4px);
+  }
+  .menue__striche::after {
+    content: '';
+    transform: translateY(8px);
+  }
+  .menue[open] .menue__striche {
+    transform: rotate(45deg);
+  }
+  .menue[open] .menue__striche::after {
+    transform: rotate(-90deg);
+  }
+  .menue__liste {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    padding: 0.5rem var(--rand) 1.5rem;
+    border-bottom: 1px solid var(--linie);
+  }
+  .menue__liste a {
+    display: flex;
+    align-items: center;
+    min-height: 3.25rem;
+    border-bottom: 1px solid var(--linie);
+    color: var(--text);
+    font-size: 1.15rem;
+    text-decoration: none;
+  }
+  .menue__liste li:last-child a {
+    border-bottom: 0;
+  }
+  @media (max-width: 26rem) {
+    .kopf__marke {
+      gap: 0.45rem;
+      font-size: 1.125rem;
+    }
+    .kopf__marke :global(.logo) {
+      width: 1.65rem;
+    }
+    .kopf__reihe .knopf {
+      padding-inline: 0.8em;
+      font-size: 0.9375rem;
+    }
+  }
+</style>
+<script>
+  import '../scripts/kopf';
+</script>

@@ -1,0 +1,29 @@
+---
+/** Closing links with descriptive text. */
+interface Props { links: { href: string; text: string; satz: string }[] }
+---
+<nav class="weiter" aria-label="Passt auch dazu">
+  <div class="breite"><ul role="list">
+    {Astro.props.links.map((l) => <li><a class="textlink" href={l.href}>{l.text}</a><span>{l.satz}</span></li>)}
+  </ul></div>
+</nav>
+
+<style>
+  .weiter {
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+  }
+  ul {
+    display: grid;
+    gap: 1.25rem 3rem;
+  }
+  @media (min-width: 52rem) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  span {
+    display: block;
+    color: var(--text-2);
+    font-size: 1rem;
+  }
+</style>

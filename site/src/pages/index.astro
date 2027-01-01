@@ -1,0 +1,30 @@
+---
+import Seite from '../layouts/Seite.astro';
+import Hero from '../components/Hero.astro';
+import Atom from '../components/Atom.astro';
+import Kurse from '../components/start/Kurse.astro';
+import Katalysator from '../components/start/Katalysator.astro';
+import Ablauf from '../components/start/Ablauf.astro';
+import Eltern from '../components/start/Eltern.astro';
+import UeberMich from '../components/start/UeberMich.astro';
+import Fragen from '../components/start/Fragen.astro';
+import Anfrage from '../components/start/Anfrage.astro';
+import Anfrageformular from '../components/Anfrageformular.astro';
+import { startseite } from '../lib/jsonld';
+---
+<Seite
+  titel="Chemie-Nachhilfe in Frankfurt & online – Einfach Chemie"
+  beschreibung="Chemie-Nachhilfe in kleinen Gruppen oder einzeln: Oberstufe, Abitur, Pharmazie, Medizin, Biologie. In Frankfurt und online. Probestunde kostenlos."
+  pfad="/"
+  jsonld={startseite()}
+>
+  <Hero />
+  <Atom />
+  <Kurse />
+  <Katalysator />
+  <Ablauf />
+  <Eltern />
+  <UeberMich />
+  <Fragen />
+  <Anfrage><Anfrageformular interesse="probestunde" /></Anfrage>
+</Seite>

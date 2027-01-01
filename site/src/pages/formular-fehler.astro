@@ -1,0 +1,49 @@
+---
+/**
+ * Template for error answers of anfrage.php and widerruf.php (backend/lib/page.php).
+ * PHP replaces everything between <!--FEHLER--> and <!--/FEHLER--> with the message.
+ * Opened directly, the visitor sees the default text in between.
+ */
+import Seite from '../layouts/Seite.astro';
+import { angaben } from '../lib/daten';
+const { email } = angaben.kontakt;
+---
+<Seite titel="Das hat nicht geklappt – Einfach Chemie" beschreibung="Beim Absenden des Formulars ist etwas schiefgegangen. Hier steht, was du tun kannst." pfad="/formular-fehler/" noindex>
+  <section class="papier abschnitt" data-grund="papier">
+    <div class="breite fehlerseite">
+      <h1>Das hat nicht geklappt</h1>
+      <div class="fehlerseite__inhalt prosa">
+        <Fragment set:html="<!--FEHLER-->" />
+        <p>Hier steht sonst, was beim Absenden eines Formulars schiefgegangen ist. Wenn du diese Seite direkt geöffnet hast, ist nichts passiert.</p>
+        <p>Du erreichst mich auch per E-Mail: <a href={`mailto:${email}`}>{email}</a></p>
+        <p><a class="knopf" href="/#anfrage">Zum Anfrageformular</a></p>
+        <Fragment set:html="<!--/FEHLER-->" />
+      </div>
+    </div>
+  </section>
+</Seite>
+
+<script>
+  import '../scripts/formular.ts';
+</script>
+
+<style>
+  .fehlerseite {
+    display: grid;
+    gap: 1.75rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.2rem + 3.5vw, 4rem);
+  }
+  /* The message is inserted by PHP and carries no scoping attribute, hence :global. */
+  .fehlerseite__inhalt :global(.fehler-einleitung) {
+    font-size: var(--g-gross);
+    font-weight: 650;
+  }
+  .fehlerseite__inhalt :global(.fehlerliste) {
+    padding-left: 1.3em;
+  }
+  .fehlerseite__inhalt :global(.fehlerliste li::marker) {
+    color: var(--gelb-text);
+  }
+</style>

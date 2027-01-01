@@ -1,0 +1,30 @@
+---
+/** Small portrait next to every enquiry form. */
+import { Picture } from 'astro:assets';
+import portraet from '../assets/andreas-geiger-portraet.jpg';
+---
+<div class="foto">
+  <Picture src={portraet} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[176, 352]} sizes="(min-width: 62rem) 176px, 112px" alt="Andreas Geiger, Chemiker und Nachhilfelehrer" loading="lazy" decoding="async" />
+  <p class="klein">Deine Anfrage lese ich selbst.<br />Andreas Geiger</p>
+</div>
+
+<style>
+  .foto {
+    display: flex;
+    align-items: end;
+    gap: 1rem;
+    margin-top: 1.75rem;
+  }
+  .foto :global(picture) {
+    flex: none;
+    width: 7rem;
+  }
+  .foto :global(img) {
+    width: 100%;
+  }
+  @media (min-width: 62rem) {
+    .foto :global(picture) {
+      width: 11rem;
+    }
+  }
+</style>
